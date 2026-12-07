@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,12 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Application structure
+
+- Keep shared demo schedule state in the root TeamProvider and pure schedule operations in src/lib/team/data.ts, so every screen reads the same updates and the rules remain testable.
+- Use separate TanStack content routes inside the shared AppShell; navigation and page metadata stay specific to each view.
+- The visual-first release uses session-only fictional data, not authentication or durable storage; replace this layer with Lovable Cloud in the next phase rather than storing shared team data in browser storage.
+- Keep the TanStack Start runtime supplied by the project instead of introducing another framework, so the application remains compatible with Lovable hosting.

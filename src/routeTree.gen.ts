@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ColleaguesRouteImport } from './routes/colleagues'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as MyScheduleRouteImport } from './routes/my-schedule'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TeamPlanningRouteImport } from './routes/team-planning'
+import { Route as TeamsRouteImport } from './routes/teams'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ColleaguesRoute = ColleaguesRouteImport.update({
+  id: '/colleagues',
+  path: '/colleagues',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyScheduleRoute = MyScheduleRouteImport.update({
+  id: '/my-schedule',
+  path: '/my-schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamPlanningRoute = TeamPlanningRouteImport.update({
+  id: '/team-planning',
+  path: '/team-planning',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamsRoute = TeamsRouteImport.update({
+  id: '/teams',
+  path: '/teams',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/colleagues': typeof ColleaguesRoute
+  '/login': typeof LoginRoute
+  '/my-schedule': typeof MyScheduleRoute
+  '/settings': typeof SettingsRoute
+  '/team-planning': typeof TeamPlanningRoute
+  '/teams': typeof TeamsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/colleagues': typeof ColleaguesRoute
+  '/login': typeof LoginRoute
+  '/my-schedule': typeof MyScheduleRoute
+  '/settings': typeof SettingsRoute
+  '/team-planning': typeof TeamPlanningRoute
+  '/teams': typeof TeamsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/colleagues': typeof ColleaguesRoute
+  '/login': typeof LoginRoute
+  '/my-schedule': typeof MyScheduleRoute
+  '/settings': typeof SettingsRoute
+  '/team-planning': typeof TeamPlanningRoute
+  '/teams': typeof TeamsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/colleagues'
+    | '/login'
+    | '/my-schedule'
+    | '/settings'
+    | '/team-planning'
+    | '/teams'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/colleagues'
+    | '/login'
+    | '/my-schedule'
+    | '/settings'
+    | '/team-planning'
+    | '/teams'
+  id:
+    | '__root__'
+    | '/'
+    | '/colleagues'
+    | '/login'
+    | '/my-schedule'
+    | '/settings'
+    | '/team-planning'
+    | '/teams'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ColleaguesRoute: typeof ColleaguesRoute
+  LoginRoute: typeof LoginRoute
+  MyScheduleRoute: typeof MyScheduleRoute
+  SettingsRoute: typeof SettingsRoute
+  TeamPlanningRoute: typeof TeamPlanningRoute
+  TeamsRoute: typeof TeamsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/colleagues': {
+      id: '/colleagues'
+      path: '/colleagues'
+      fullPath: '/colleagues'
+      preLoaderRoute: typeof ColleaguesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-schedule': {
+      id: '/my-schedule'
+      path: '/my-schedule'
+      fullPath: '/my-schedule'
+      preLoaderRoute: typeof MyScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team-planning': {
+      id: '/team-planning'
+      path: '/team-planning'
+      fullPath: '/team-planning'
+      preLoaderRoute: typeof TeamPlanningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/teams': {
+      id: '/teams'
+      path: '/teams'
+      fullPath: '/teams'
+      preLoaderRoute: typeof TeamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ColleaguesRoute: ColleaguesRoute,
+  LoginRoute: LoginRoute,
+  MyScheduleRoute: MyScheduleRoute,
+  SettingsRoute: SettingsRoute,
+  TeamPlanningRoute: TeamPlanningRoute,
+  TeamsRoute: TeamsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
