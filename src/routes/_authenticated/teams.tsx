@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Teams } from "@/components/team/views";
-export const Route = createFileRoute("/teams")({
+export const Route = createFileRoute("/_authenticated/teams")({
   head: () => ({
     meta: [
       { title: "Teams · CrossTeamSpace" },

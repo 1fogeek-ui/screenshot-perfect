@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MySchedule } from "@/components/team/views";
-export const Route = createFileRoute("/my-schedule")({
+export const Route = createFileRoute("/_authenticated/my-schedule")({
   head: () => ({
     meta: [
       { title: "My schedule · CrossTeamSpace" },

@@ -11,6 +11,6 @@ export const Route = createFileRoute("/login")({
     ],
   }),
   beforeLoad: () => {
-    throw redirect({ to: "/" });
+    throw redirect({ to: "/auth" });
   },
 });

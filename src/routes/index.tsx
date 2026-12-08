@@ -1,23 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Dashboard } from "@/components/team/dashboard";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Dashboard · CrossTeamSpace" },
-      {
-        name: "description",
-        content:
-          "Plan work locations and stay connected with your colleagues in CrossTeamSpace. Dashboard for your team.",
-      },
-      { property: "og:title", content: "Dashboard · CrossTeamSpace" },
-      {
-        property: "og:description",
-        content:
-          "A shared view of team availability and work locations. Dashboard in CrossTeamSpace.",
-      },
+      { title: "CrossTeamSpace · Your team, connected" },
+      { name: "description", content: "See where your colleagues are working this week." },
+      { property: "og:title", content: "CrossTeamSpace · Your team, connected" },
+      { property: "og:description", content: "Plan your workweek and see where your colleagues are working." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Dashboard,
+  beforeLoad: () => {
+    throw redirect({ to: "/dashboard" });
+  },
 });

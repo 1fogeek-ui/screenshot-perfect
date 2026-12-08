@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PlanningPage } from "@/components/team/views";
-export const Route = createFileRoute("/team-planning")({
+export const Route = createFileRoute("/_authenticated/team-planning")({
   head: () => ({
     meta: [
       { title: "Team planning · CrossTeamSpace" },

@@ -10,21 +10,29 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ColleaguesRouteImport } from './routes/colleagues'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as MyScheduleRouteImport } from './routes/my-schedule'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as TeamPlanningRouteImport } from './routes/team-planning'
-import { Route as TeamsRouteImport } from './routes/teams'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedColleaguesRouteImport } from './routes/_authenticated/colleagues'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedMyScheduleRouteImport } from './routes/_authenticated/my-schedule'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedTeamPlanningRouteImport } from './routes/_authenticated/team-planning'
+import { Route as AuthenticatedTeamsRouteImport } from './routes/_authenticated/teams'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ColleaguesRoute = ColleaguesRouteImport.update({
-  id: '/colleagues',
-  path: '/colleagues',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -32,61 +40,90 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MyScheduleRoute = MyScheduleRouteImport.update({
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedColleaguesRoute = AuthenticatedColleaguesRouteImport.update({
+  id: '/colleagues',
+  path: '/colleagues',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMyScheduleRoute = AuthenticatedMyScheduleRouteImport.update({
   id: '/my-schedule',
   path: '/my-schedule',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const SettingsRoute = SettingsRouteImport.update({
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const TeamPlanningRoute = TeamPlanningRouteImport.update({
-  id: '/team-planning',
-  path: '/team-planning',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TeamsRoute = TeamsRouteImport.update({
+const AuthenticatedTeamPlanningRoute =
+  AuthenticatedTeamPlanningRouteImport.update({
+    id: '/team-planning',
+    path: '/team-planning',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTeamsRoute = AuthenticatedTeamsRouteImport.update({
   id: '/teams',
   path: '/teams',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/colleagues': typeof ColleaguesRoute
+  '/auth': typeof AuthRoute
   '/login': typeof LoginRoute
-  '/my-schedule': typeof MyScheduleRoute
-  '/settings': typeof SettingsRoute
-  '/team-planning': typeof TeamPlanningRoute
-  '/teams': typeof TeamsRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/colleagues': typeof AuthenticatedColleaguesRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/my-schedule': typeof AuthenticatedMyScheduleRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/team-planning': typeof AuthenticatedTeamPlanningRoute
+  '/teams': typeof AuthenticatedTeamsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/colleagues': typeof ColleaguesRoute
+  '/auth': typeof AuthRoute
   '/login': typeof LoginRoute
-  '/my-schedule': typeof MyScheduleRoute
-  '/settings': typeof SettingsRoute
-  '/team-planning': typeof TeamPlanningRoute
-  '/teams': typeof TeamsRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/colleagues': typeof AuthenticatedColleaguesRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/my-schedule': typeof AuthenticatedMyScheduleRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/team-planning': typeof AuthenticatedTeamPlanningRoute
+  '/teams': typeof AuthenticatedTeamsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/colleagues': typeof ColleaguesRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
   '/login': typeof LoginRoute
-  '/my-schedule': typeof MyScheduleRoute
-  '/settings': typeof SettingsRoute
-  '/team-planning': typeof TeamPlanningRoute
-  '/teams': typeof TeamsRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/colleagues': typeof AuthenticatedColleaguesRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/my-schedule': typeof AuthenticatedMyScheduleRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/team-planning': typeof AuthenticatedTeamPlanningRoute
+  '/_authenticated/teams': typeof AuthenticatedTeamsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/colleagues'
+    | '/auth'
     | '/login'
+    | '/admin'
+    | '/colleagues'
+    | '/dashboard'
     | '/my-schedule'
     | '/settings'
     | '/team-planning'
@@ -94,8 +131,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/colleagues'
+    | '/auth'
     | '/login'
+    | '/admin'
+    | '/colleagues'
+    | '/dashboard'
     | '/my-schedule'
     | '/settings'
     | '/team-planning'
@@ -103,22 +143,23 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/colleagues'
+    | '/_authenticated'
+    | '/auth'
     | '/login'
-    | '/my-schedule'
-    | '/settings'
-    | '/team-planning'
-    | '/teams'
+    | '/_authenticated/admin'
+    | '/_authenticated/colleagues'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/my-schedule'
+    | '/_authenticated/settings'
+    | '/_authenticated/team-planning'
+    | '/_authenticated/teams'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ColleaguesRoute: typeof ColleaguesRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   LoginRoute: typeof LoginRoute
-  MyScheduleRoute: typeof MyScheduleRoute
-  SettingsRoute: typeof SettingsRoute
-  TeamPlanningRoute: typeof TeamPlanningRoute
-  TeamsRoute: typeof TeamsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -130,11 +171,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/colleagues': {
-      id: '/colleagues'
-      path: '/colleagues'
-      fullPath: '/colleagues'
-      preLoaderRoute: typeof ColleaguesRouteImport
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -144,45 +192,86 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/my-schedule': {
-      id: '/my-schedule'
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/colleagues': {
+      id: '/_authenticated/colleagues'
+      path: '/colleagues'
+      fullPath: '/colleagues'
+      preLoaderRoute: typeof AuthenticatedColleaguesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/my-schedule': {
+      id: '/_authenticated/my-schedule'
       path: '/my-schedule'
       fullPath: '/my-schedule'
-      preLoaderRoute: typeof MyScheduleRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedMyScheduleRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/settings': {
-      id: '/settings'
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
       path: '/settings'
       fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/team-planning': {
-      id: '/team-planning'
+    '/_authenticated/team-planning': {
+      id: '/_authenticated/team-planning'
       path: '/team-planning'
       fullPath: '/team-planning'
-      preLoaderRoute: typeof TeamPlanningRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedTeamPlanningRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/teams': {
-      id: '/teams'
+    '/_authenticated/teams': {
+      id: '/_authenticated/teams'
       path: '/teams'
       fullPath: '/teams'
-      preLoaderRoute: typeof TeamsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedTeamsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedColleaguesRoute: typeof AuthenticatedColleaguesRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedMyScheduleRoute: typeof AuthenticatedMyScheduleRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedTeamPlanningRoute: typeof AuthenticatedTeamPlanningRoute
+  AuthenticatedTeamsRoute: typeof AuthenticatedTeamsRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedColleaguesRoute: AuthenticatedColleaguesRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedMyScheduleRoute: AuthenticatedMyScheduleRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedTeamPlanningRoute: AuthenticatedTeamPlanningRoute,
+  AuthenticatedTeamsRoute: AuthenticatedTeamsRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ColleaguesRoute: ColleaguesRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
   LoginRoute: LoginRoute,
-  MyScheduleRoute: MyScheduleRoute,
-  SettingsRoute: SettingsRoute,
-  TeamPlanningRoute: TeamPlanningRoute,
-  TeamsRoute: TeamsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

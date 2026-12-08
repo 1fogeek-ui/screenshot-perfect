@@ -16,35 +16,44 @@ import {
   Sparkles,
   X,
   Check,
+  ShieldCheck,
+  LogOut,
 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import type { CurrentProfile } from "@/lib/auth/profile";
+import { signOut } from "@/lib/auth/sign-out";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { useTeam } from "@/lib/team/context";
 import { TODAY, employees } from "@/lib/team/data";
 import { Avatar, ProfileDialog } from "./shared";
 const navigation = [
-  { title: "Dashboard", path: "/", icon: LayoutDashboard },
+  { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { title: "Team Planning", path: "/team-planning", icon: CalendarDays },
   { title: "My Schedule", path: "/my-schedule", icon: CalendarCheck },
   { title: "Colleagues", path: "/colleagues", icon: Users },
   { title: "Teams", path: "/teams", icon: Layers },
   { title: "Settings", path: "/settings", icon: Settings },
 ] as const;
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, profile }: { children: ReactNode; profile: CurrentProfile }) {
+  const queryClient = useQueryClient();
+  const items = profile.isAdmin
+    ? [...navigation, { title: "Access requests", path: "/admin", icon: ShieldCheck } as const]
+    : navigation;
   const [collapsed, setCollapsed] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const { notifications, clearNotifications, query, setQuery } = useTeam();
   const path = useRouterState({ select: (router) => router.location.pathname });
-  const page = navigation.find((n) => n.path === path)?.title ?? "Dashboard";
+  const page = items.find((n) => n.path === path)?.title ?? "Dashboard";
   const me = employees[0];
   return (
     <div className="min-h-screen">
       <aside
         className={`app-sidebar ${collapsed ? "collapsed" : ""} ${mobile ? "mobile-open" : ""}`}
       >
-        <Link to="/" className="flex h-[88px] shrink-0 items-center gap-2.5 px-5">
+        <Link to="/dashboard" className="flex h-[88px] shrink-0 items-center gap-2.5 px-5">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary">
             <Sparkles size={22} strokeWidth={2.2} />
           </span>
@@ -74,7 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </p>
           )}
           <nav className="space-y-1.5">
-            {navigation.map((item) => (
+            {items.map((item) => (
               <Button
                 asChild
                 variant="ghost"
@@ -108,9 +117,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             {me && <Avatar employee={me} size={35} />}
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold">Fissal Benali</p>
-                <p className="mt-0.5 text-[10px] text-muted-foreground">Infrastructure / SRE</p>
+                <p className="truncate text-xs font-semibold">{profile.fullName ?? profile.email}</p>
+                <p className="mt-0.5 truncate text-[10px] text-muted-foreground">{profile.email}</p>
               </div>
+            )}
+            {!collapsed && (
+              <Button
+                variant="ghost"
+                size="icon"
+                title="Sign out"
+                aria-label="Sign out"
+                onClick={() => signOut(queryClient)}
+              >
+                <LogOut />
+              </Button>
             )}
             <Button
               variant="ghost"
