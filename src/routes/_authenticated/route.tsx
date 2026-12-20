@@ -3,7 +3,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Clock, Sparkles } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { currentProfileQuery } from "@/lib/auth/profile";
-import { AUTH_DISABLED } from "@/lib/auth/config";
 import { directoryQuery } from "@/lib/team/remote";
 import { signOut } from "@/lib/auth/sign-out";
 import { AppShell } from "@/components/team/shell";
@@ -13,14 +12,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    if (AUTH_DISABLED) return;
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
   },
   loader: async ({ context }) => {
     const profile = await context.queryClient.ensureQueryData(currentProfileQuery);
-    // Real mode: load the team directory up front so every page opens with it.
-    if (!AUTH_DISABLED && profile?.status === "approved") {
+    // Load the team directory up front so every page opens with it.
+    if (profile?.status === "approved") {
       await context.queryClient.ensureQueryData(directoryQuery);
     }
     return profile;
@@ -49,7 +47,7 @@ function AuthenticatedLayout() {
           <p className="mt-2 text-sm text-muted-foreground">
             {rejected
               ? "Un administrateur a refusé l’accès à ce compte."
-              : "Votre compte est bien créé. Un administrateur doit l’approuver avant que vous puissiez accéder à Worky."}
+              : "Votre compte est bien créé. Un administrateur doit l’approuver avant que vous puissiez accéder à Workly."}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             {rejected

@@ -172,7 +172,7 @@ export function ScheduleEditor({
   const [status, setStatus] = useState<Status>(existing?.status ?? "office");
   const [start, setStart] = useState(initialDays?.[0] ?? dateKey(TODAY));
   const [end, setEnd] = useState(initialDays?.at(-1) ?? dateKey(TODAY));
-  const [location, setLocation] = useState(existing?.location ?? "Lyon office");
+  const [location, setLocation] = useState(existing?.location ?? "Office");
   const [message, setMessage] = useState(existing?.message ?? "");
   const [error, setError] = useState("");
   const days = () => {

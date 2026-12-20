@@ -2,9 +2,9 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Worky · Your team, connected" },
+      { title: "Workly · Your team, connected" },
       { name: "description", content: "See where your colleagues are working this week." },
-      { property: "og:title", content: "Worky · Your team, connected" },
+      { property: "og:title", content: "Workly · Your team, connected" },
       {
         property: "og:description",
         content: "Plan your workweek and see where your colleagues are working.",

@@ -1,24 +1,12 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  addTeam,
-  assignMember,
-  countMoods,
-  createDemoMoods,
-  createDemoSchedule,
-  createDirectory,
   dateKey,
   initialsOf,
-  removeMember,
-  removeTeam,
-  setManager,
-  TODAY,
-  updateEmployee,
   updateSchedule,
   type Directory,
   type Employee,
   type Mood,
-  type MoodCounts,
   type ProfilePatch,
   type Schedule,
   type ScheduleEntry,
@@ -30,17 +18,17 @@ import {
   directoryQuery,
   myMoodQuery,
   saveMoodRemote,
+  saveScheduleRemote,
+  scheduleQuery,
   setManagerRemote,
   updateProfileRemote,
 } from "./remote";
-import { AUTH_DISABLED } from "@/lib/auth/config";
 import type { CurrentProfile } from "@/lib/auth/profile";
 
-/** In demo mode the signed-in person is the first fictional employee. */
-const DEMO_ME_ID = "1";
-/** The day moods belong to: the real date, or the fixed demo date in demo mode. */
-export const moodDay = () => (AUTH_DISABLED ? dateKey(TODAY) : dateKey(new Date()));
+/** The day moods belong to. */
+export const moodDay = () => dateKey(new Date());
 const EMPTY: Directory = { employees: [], teams: [] };
+const NO_SCHEDULE: Schedule = {};
 
 function placeholderFor(profile: CurrentProfile): Employee {
   const name = profile.fullName ?? profile.email;
@@ -77,8 +65,6 @@ interface TeamState {
   dismissError: () => void;
   myMood: Mood | null;
   setMyMood: (mood: Mood) => void;
-  /** Demo mode only: fictional answers for a team. Real data comes from the database. */
-  demoMoodCounts: (teamName: string) => MoodCounts;
   updateMyProfile: (patch: ProfilePatch) => void;
   createTeam: (name: string, managerId: string | null) => void;
   deleteTeam: (name: string) => void;
@@ -94,55 +80,47 @@ export function TeamProvider({
   children: ReactNode;
   profile: CurrentProfile;
 }) {
-  const remote = !AUTH_DISABLED;
   const queryClient = useQueryClient();
-  const meId = remote ? profile.id : DEMO_ME_ID;
-  const [schedule, setSchedule] = useState<Schedule>(() => (remote ? {} : createDemoSchedule()));
-  // Demo mode keeps everything in memory; otherwise the database is the source of truth.
-  const [localDirectory, setLocalDirectory] = useState(createDirectory);
-  const remoteDirectory = useQuery({ ...directoryQuery, enabled: remote });
-  const directory = remote ? (remoteDirectory.data ?? EMPTY) : localDirectory;
-  const [demoMoods, setDemoMoods] = useState(createDemoMoods);
+  const meId = profile.id;
+  const directoryData = useQuery(directoryQuery);
+  const directory = directoryData.data ?? EMPTY;
+  const scheduleData = useQuery(scheduleQuery);
+  const schedule = scheduleData.data ?? NO_SCHEDULE;
   const day = moodDay();
-  const remoteMood = useQuery({ ...myMoodQuery(day), enabled: remote });
-  const myMood = (remote ? remoteMood.data : demoMoods[meId]) as Mood | null | undefined;
+  const moodData = useQuery(myMoodQuery(day));
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [notifications, setNotifications] = useState<string[]>(() =>
-    remote
-      ? []
-      : [
-          "Sarah is back in the Lyon office today.",
-          "Infrastructure / SRE has 3 people working remotely tomorrow.",
-          "David is working from Paris this week.",
-        ],
-  );
+  const [notifications, setNotifications] = useState<string[]>([]);
   const notify = (message: string) => setNotifications((previous) => [message, ...previous]);
   const nameOf = (id: string) => directory.employees.find((e) => e.id === id)?.name ?? "Someone";
   const me = directory.employees.find((e) => e.id === meId) ?? placeholderFor(profile);
+  const failed = (e: unknown, fallback: string) =>
+    setError(e instanceof Error ? e.message : fallback);
 
-  /** Applies a change in memory (demo) or in the database, then reports the outcome. */
-  function apply(
-    local: (d: Directory) => Directory,
-    saveRemote: () => Promise<void>,
-    message: string,
-  ) {
-    if (!remote) {
-      setLocalDirectory(local);
-      notify(message);
-      return;
-    }
+  /** Saves a directory change in the database, refreshes the lists and reports the outcome. */
+  function apply(saveRemote: () => Promise<void>, message: string) {
     setError(null);
     saveRemote()
       .then(() => queryClient.invalidateQueries({ queryKey: directoryQuery.queryKey }))
       .then(() => notify(message))
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "The change could not be saved."),
-      );
+      .catch((e: unknown) => failed(e, "The change could not be saved."));
   }
   function save(days: string[], entry: ScheduleEntry | null) {
-    setSchedule((previous) => updateSchedule(previous, meId, days, entry));
-    notify(`Your schedule was updated for ${days.length} ${days.length === 1 ? "day" : "days"}.`);
+    setError(null);
+    // Show the change straight away, then confirm it with the database.
+    queryClient.setQueryData<Schedule>(scheduleQuery.queryKey, (previous) =>
+      updateSchedule(previous ?? NO_SCHEDULE, meId, days, entry),
+    );
+    saveScheduleRemote(meId, days, entry)
+      .then(() =>
+        notify(
+          `Your schedule was updated for ${days.length} ${days.length === 1 ? "day" : "days"}.`,
+        ),
+      )
+      .catch((e: unknown) => {
+        failed(e, "Your schedule could not be saved.");
+        void queryClient.invalidateQueries({ queryKey: scheduleQuery.queryKey });
+      });
   }
   /** Team management is for admins and managers; the database enforces the same rule. */
   function guarded(action: () => void) {
@@ -165,40 +143,22 @@ export function TeamProvider({
         googlePhoto: profile.avatarUrl,
         error,
         dismissError: () => setError(null),
-        myMood: myMood ?? null,
+        myMood: (moodData.data ?? null) as Mood | null,
         setMyMood: (mood) => {
-          if (!remote) {
-            setDemoMoods((previous) => ({ ...previous, [meId]: mood }));
-            return;
-          }
           setError(null);
+          queryClient.setQueryData(myMoodQuery(day).queryKey, mood);
           saveMoodRemote(meId, day, mood)
-            .then(() =>
-              Promise.all([
-                queryClient.invalidateQueries({ queryKey: ["my-mood"] }),
-                queryClient.invalidateQueries({ queryKey: ["team-vibe"] }),
-              ]),
-            )
-            .catch((e: unknown) =>
-              setError(e instanceof Error ? e.message : "Your mood could not be saved."),
-            );
+            .then(() => queryClient.invalidateQueries({ queryKey: ["team-vibe"] }))
+            .catch((e: unknown) => {
+              failed(e, "Your mood could not be saved.");
+              void queryClient.invalidateQueries({ queryKey: ["my-mood"] });
+            });
         },
-        demoMoodCounts: (teamName) =>
-          countMoods(
-            directory.employees
-              .filter((e) => e.team === teamName)
-              .flatMap((e) => (demoMoods[e.id] ? [demoMoods[e.id] as Mood] : [])),
-          ),
         updateMyProfile: (patch) =>
-          apply(
-            (d) => updateEmployee(d, meId, patch),
-            () => updateProfileRemote(meId, patch),
-            "Your profile was updated.",
-          ),
+          apply(() => updateProfileRemote(meId, patch), "Your profile was updated."),
         createTeam: (name, managerId) =>
           guarded(() =>
             apply(
-              (d) => addTeam(d, name, managerId),
               () => createTeamRemote(directory, name, managerId),
               `Team “${name.trim()}” was created.`,
             ),
@@ -206,23 +166,17 @@ export function TeamProvider({
         deleteTeam: (name) =>
           guarded(() =>
             apply(
-              (d) => removeTeam(d, name),
               () => deleteTeamRemote(directory, name),
               `Team “${name}” was deleted. Its members are now unassigned.`,
             ),
           ),
         addMemberToTeam: (id, team) =>
           guarded(() =>
-            apply(
-              (d) => assignMember(d, id, team),
-              () => assignMemberRemote(directory, id, team),
-              `${nameOf(id)} joined ${team}.`,
-            ),
+            apply(() => assignMemberRemote(directory, id, team), `${nameOf(id)} joined ${team}.`),
           ),
         removeMemberFromTeam: (id) =>
           guarded(() =>
             apply(
-              (d) => removeMember(d, id),
               () => assignMemberRemote(directory, id, null),
               `${nameOf(id)} was removed from their team.`,
             ),
@@ -230,7 +184,6 @@ export function TeamProvider({
         changeManager: (team, id) =>
           guarded(() =>
             apply(
-              (d) => setManager(d, team, id),
               () => setManagerRemote(directory, team, id),
               id === null ? `${team} has no manager.` : `${nameOf(id)} now manages ${team}.`,
             ),

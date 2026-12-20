@@ -11,14 +11,15 @@ import {
 } from "@/lib/auth/profile";
 import { Button } from "@/components/ui/button";
 import { ConfirmDelete } from "@/components/team/org-admin";
+import { PreRegister } from "@/components/team/preregister";
 import { directoryQuery, setPersonTeam, teamOptionsQuery } from "@/lib/team/remote";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Access requests · Worky" },
-      { name: "description", content: "Activate colleagues who signed in to Worky." },
-      { property: "og:title", content: "Access requests · Worky" },
+      { title: "Access requests · Workly" },
+      { name: "description", content: "Activate colleagues who signed in to Workly." },
+      { property: "og:title", content: "Access requests · Workly" },
       { property: "og:description", content: "Manage who can enter the workspace." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -120,7 +121,9 @@ function AdminPage() {
           That change could not be saved: {failure.message}
         </p>
       )}
-      <div className="panel mt-6 divide-y">
+      <PreRegister existingEmails={profiles.map((p) => p.email.toLowerCase())} />
+      <h2 className="mt-10 text-base font-bold">Accounts</h2>
+      <div className="panel mt-3 divide-y">
         {profiles.map((p) => {
           const userRoles = roles[p.id] ?? [];
           const isAdminRow = userRoles.includes("admin");

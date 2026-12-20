@@ -1,23 +1,21 @@
 import { useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
-import { AUTH_DISABLED } from "@/lib/auth/config";
+import { Logo } from "@/components/brand/logo";
 import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Sign in · Worky" },
-      { name: "description", content: "Sign in to Worky with your Google account." },
-      { property: "og:title", content: "Sign in · Worky" },
+      { title: "Sign in · Workly" },
+      { name: "description", content: "Sign in to Workly with your Google account." },
+      { property: "og:title", content: "Sign in · Workly" },
       { property: "og:description", content: "Sign in to your team availability workspace." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   beforeLoad: async () => {
-    if (AUTH_DISABLED) throw redirect({ to: "/dashboard" });
     const { data } = await supabase.auth.getSession();
     if (data.session) {
       throw redirect({ to: "/dashboard" });
@@ -59,11 +57,11 @@ function AuthPage() {
       provider: "google",
       options: {
         redirectTo: `${window.location.origin}/dashboard`,
-        queryParams: { prompt: "select_account", hd: "shine.co" },
+        queryParams: { prompt: "select_account" },
       },
     });
     if (oauthError) {
-      setError("Google sign-in didn't complete. Please try again.");
+      setError("La connexion avec Google n’a pas abouti. Veuillez réessayer.");
       setBusy(false);
     }
     // On success the browser is redirected to Google, then back to /dashboard.
@@ -71,12 +69,12 @@ function AuthPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="panel w-full max-w-sm p-8 text-center">
-        <span className="mx-auto mb-5 flex size-12 items-center justify-center rounded-xl bg-primary">
-          <Sparkles size={26} />
-        </span>
-        <h1 className="brand text-2xl font-extrabold">Worky</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Sign in with your Google account. New accounts are activated by an administrator.
+        <h1 className="mb-1 flex justify-center">
+          <Logo height={44} />
+        </h1>
+        <p className="mt-4 text-sm text-muted-foreground">
+          Connectez-vous avec votre compte Google. Les nouveaux comptes sont approuvés par un
+          administrateur.
         </p>
         <button
           type="button"
@@ -85,7 +83,7 @@ function AuthPage() {
           className="mt-7 flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] disabled:opacity-60"
         >
           <GoogleLogo />
-          Continue with Google
+          Continuer avec Google
         </button>
         {error && <p className="mt-4 text-xs text-absence-ink">{error}</p>}
       </div>

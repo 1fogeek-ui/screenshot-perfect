@@ -23,6 +23,7 @@ import { TODAY, dateKey, entryKey, isManager, statuses, type Employee } from "@/
 import { useTeam } from "@/lib/team/context";
 import {
   Avatar,
+  EditProfileDialog,
   ProfileDialog,
   ScheduleEditor,
   QuickStatus,
@@ -513,17 +514,15 @@ export function Teams() {
   );
 }
 export function SettingsPage() {
-  const [activity, setActivity] = useState(true);
-  const [digest, setDigest] = useState(false);
-  const { me } = useTeam();
-  const [office, setOffice] = useState("Lyon office");
-  const [saved, setSaved] = useState(false);
+  const { me, isAdmin, canManageTeams } = useTeam();
+  const [editing, setEditing] = useState(false);
+  const accessLevel = isAdmin ? "Administrator" : canManageTeams ? "Manager" : "Member";
   return (
     <main className="page fade-in">
       <div className="page-heading">
         <div>
           <h1>Settings</h1>
-          <p>A workspace that feels like you.</p>
+          <p>Your account and your workspace.</p>
         </div>
       </div>
       <div className="max-w-2xl">
@@ -533,78 +532,39 @@ export function SettingsPage() {
             My workspace
           </h2>
           <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">
-            <label>
-              <span className="label">Workspace name</span>
-              <input className="form-control" readOnly value={me.team || "No team yet"} />
-            </label>
-            <label>
-              <span className="label">Default office</span>
-              <select
-                className="form-control w-full"
-                value={office}
-                onChange={(e) => {
-                  setOffice(e.target.value);
-                  setSaved(false);
-                }}
-              >
-                <option>Lyon office</option>
-                <option>Paris office</option>
-                <option>Bordeaux office</option>
-              </select>
-            </label>
+            <div>
+              <p className="label">Workspace</p>
+              <p className="text-sm">{me.team || "No team yet"}</p>
+            </div>
+            <div>
+              <p className="label">Access level</p>
+              <p className="text-sm">{accessLevel}</p>
+            </div>
           </div>
         </section>
         <section className="border-t py-6">
           <h2 className="mb-5 flex items-center gap-2 text-base font-bold">
-            <Bell size={18} />
-            Notifications
+            <Shield size={18} />
+            My account
           </h2>
-          {[
-            {
-              label: "Team activity",
-              detail: "Location updates from my teammates",
-              value: activity,
-              setter: setActivity,
-            },
-            {
-              label: "Weekly summary",
-              detail: "A look at the week ahead",
-              value: digest,
-              setter: setDigest,
-            },
-          ].map((item) => (
-            <label
-              key={item.label}
-              className="mb-5 flex cursor-pointer items-center justify-between gap-4"
-            >
-              <span>
-                <span className="block text-sm font-medium">{item.label}</span>
-                <span className="mt-1 block text-xs text-muted-foreground">{item.detail}</span>
-              </span>
-              <input
-                className="size-4 accent-primary"
-                type="checkbox"
-                checked={item.value}
-                onChange={(e) => {
-                  item.setter(e.target.checked);
-                  setSaved(false);
-                }}
-              />
-            </label>
-          ))}
+          <div className="mb-5 flex items-center gap-4">
+            <Avatar employee={me} size={53} />
+            <div className="min-w-0">
+              <p className="text-sm font-bold">{me.name}</p>
+              <p className="text-xs text-muted-foreground">{me.role}</p>
+              <p className="truncate text-xs text-muted-foreground">{me.email}</p>
+            </div>
+          </div>
+          <Button variant="outline" onClick={() => setEditing(true)}>
+            Edit my profile
+          </Button>
         </section>
         <section className="border-t py-6">
           <h2 className="mb-4 text-base font-bold">Work statuses</h2>
           <Legend />
         </section>
-        <div className="flex items-center gap-3 border-t pt-5">
-          <Button onClick={() => setSaved(true)}>
-            <Check />
-            Save preferences
-          </Button>
-          {saved && <p className="text-xs text-trip-ink">Preferences updated for this session.</p>}
-        </div>
       </div>
+      {editing && <EditProfileDialog onClose={() => setEditing(false)} />}
     </main>
   );
 }

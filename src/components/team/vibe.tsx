@@ -13,7 +13,6 @@ import {
 } from "@/lib/team/data";
 import { moodDay, useTeam } from "@/lib/team/context";
 import { teamVibeQuery } from "@/lib/team/remote";
-import { AUTH_DISABLED } from "@/lib/auth/config";
 
 const tones: Record<VibeKind, string> = {
   waiting: "status-unavailable",
@@ -117,20 +116,14 @@ function WeatherCard({ team, vibe, counts }: { team: string; vibe: Vibe; counts:
   );
 }
 
-/** Weather for one team. Real mode asks the database for totals only; demo mode uses fictional answers. */
+/** Weather for one team. The database only ever returns totals, never one person's answer. */
 export function TeamWeather({ team }: { team: Team | undefined }) {
-  const { demoMoodCounts, employees } = useTeam();
-  const remote = !AUTH_DISABLED;
+  const { employees } = useTeam();
   const reading = useQuery({
     ...teamVibeQuery(team?.id ?? "none", moodDay()),
-    enabled: remote && Boolean(team?.id),
+    enabled: Boolean(team?.id),
   });
   if (!team) return null;
-  const members = employees.filter((e) => e.team === team.name).length;
-  if (!remote) {
-    const counts = demoMoodCounts(team.name);
-    return <WeatherCard team={team.name} vibe={computeVibe(counts, members)} counts={counts} />;
-  }
   if (reading.isError) {
     return (
       <section className="panel p-5 text-xs text-muted-foreground">
@@ -138,6 +131,7 @@ export function TeamWeather({ team }: { team: Team | undefined }) {
       </section>
     );
   }
+  const members = employees.filter((e) => e.team === team.name).length;
   const counts = (reading.data?.counts ?? {}) as MoodCounts;
   const vibe = computeVibe(counts, reading.data?.members ?? members);
   // Below the privacy threshold the server hides the mix but still reports how many answered.

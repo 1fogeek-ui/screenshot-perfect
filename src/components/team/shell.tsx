@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { useTeam } from "@/lib/team/context";
 import { TODAY } from "@/lib/team/data";
 import { Avatar, EditProfileDialog } from "./shared";
+import { Logo, LogoMark } from "@/components/brand/logo";
 const navigation = [
   { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { title: "Team Planning", path: "/team-planning", icon: CalendarDays },
@@ -54,14 +55,7 @@ export function AppShell({ children, profile }: { children: ReactNode; profile: 
         className={`app-sidebar ${collapsed ? "collapsed" : ""} ${mobile ? "mobile-open" : ""}`}
       >
         <Link to="/dashboard" className="flex h-[88px] shrink-0 items-center gap-2.5 px-5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary">
-            <Sparkles size={22} strokeWidth={2.2} />
-          </span>
-          {!collapsed && (
-            <span className="brand text-[15px] font-extrabold">
-              Worky<span className="ml-0.5 text-office-ink">.</span>
-            </span>
-          )}
+          {collapsed ? <LogoMark size={36} /> : <Logo height={30} />}
         </Link>
         <div className="px-4">
           <Button variant="outline" className="mb-7 h-12 w-full justify-start gap-2.5" asChild>
@@ -257,8 +251,8 @@ export function AppShell({ children, profile }: { children: ReactNode; profile: 
         </header>
         {children}
         <footer className="flex justify-between px-9 pb-6 pt-3 text-[10px] text-muted-foreground">
-          <span>Worky · A good place to work together</span>
-          <span className="hidden sm:block">Demo workspace · {format(TODAY, "MMMM yyyy")}</span>
+          <span>Workly · A good place to work together</span>
+          <span className="hidden sm:block">{format(TODAY, "MMMM yyyy")}</span>
         </footer>
       </div>
       {profileOpen && <EditProfileDialog onClose={() => setProfileOpen(false)} />}

@@ -1,6 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { AUTH_DISABLED } from "./config";
 
 export type AccessStatus = "pending" | "approved" | "rejected";
 export interface CurrentProfile {
@@ -20,18 +19,6 @@ export type AppRole = "admin" | "manager" | "user";
 export const currentProfileQuery = queryOptions({
   queryKey: ["current-profile"],
   queryFn: async (): Promise<CurrentProfile | null> => {
-    if (AUTH_DISABLED) {
-      return {
-        id: "demo-user",
-        email: "demo@worky.local",
-        fullName: "Demo Admin",
-        avatarUrl: null,
-        status: "approved",
-        isAdmin: true,
-        isManager: false,
-        canManage: true,
-      };
-    }
     const { data: auth } = await supabase.auth.getUser();
     const user = auth.user;
     if (!user) return null;

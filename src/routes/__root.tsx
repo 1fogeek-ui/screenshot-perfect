@@ -83,13 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Worky · Your team, connected" },
+      { title: "Workly · Your team, connected" },
       {
         name: "description",
         content: "A shared workspace for team availability and daily work locations.",
       },
-      { name: "author", content: "Worky" },
-      { property: "og:title", content: "Worky · Your team, connected" },
+      { name: "author", content: "Workly" },
+      { property: "og:title", content: "Workly · Your team, connected" },
       {
         property: "og:description",
         content: "Plan your workweek and see where your colleagues are working.",
@@ -102,7 +102,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

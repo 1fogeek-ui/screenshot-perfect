@@ -1,4 +1,4 @@
--- Worky — base schema for the Supabase project celrithpbldaefqxmjxp.
+-- Workly — base schema for the Supabase project celrithpbldaefqxmjxp.
 -- Run once in: Supabase dashboard > SQL Editor > New query > paste > Run.
 -- Safe to re-run.
 
@@ -18,6 +18,8 @@ create table if not exists public.profiles (
   email text not null,
   full_name text,
   avatar_url text,
+  job_title text,
+  team_id uuid,
   status public.access_status not null default 'pending',
   created_at timestamptz not null default now()
 );
@@ -51,29 +53,72 @@ as $$
   );
 $$;
 
--- A profile is created at first Google sign-in. The very first person to sign in
--- becomes an active administrator; everyone after that waits for approval.
+-- Pre-registered members (see "invitations" below). Declared before the sign-up function that reads it.
+create table if not exists public.invitations (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  first_name text not null,
+  last_name text not null,
+  job_title text,
+  team_id uuid,
+  role text not null default 'user' check (role in ('user', 'manager')),
+  created_by uuid,
+  created_at timestamptz not null default now(),
+  claimed_at timestamptz,
+  claimed_by uuid
+);
+create unique index if not exists invitations_email_unique on public.invitations (lower(email));
+
+-- A profile is created at first Google sign-in.
+--  * Someone pre-registered by an admin or manager gets in directly: approved, with the name, job title,
+--    team and role that were prepared for them. Their email may be on any domain.
+--  * Otherwise the very first person becomes an active administrator, and everyone after waits for approval,
+--    and only the allowed company domain(s) may sign up.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql security definer set search_path = public
 as $$
-declare first_user boolean;
+declare
+  first_user boolean;
+  inv public.invitations;
+  google_name text;
 begin
-  -- Only work addresses of the allowed domain(s) may create an account.
-  if lower(split_part(coalesce(new.email, ''), '@', 2)) <> all (array['shine.co']) then
+  select * into inv from public.invitations
+  where lower(email) = lower(coalesce(new.email, '')) and claimed_at is null
+  limit 1;
+
+  if inv.id is null
+     and lower(split_part(coalesce(new.email, ''), '@', 2)) <> all (array['shine.co']) then
     raise exception 'Sign-up is restricted to @shine.co accounts';
   end if;
+
   select not exists (select 1 from public.profiles) into first_user;
-  insert into public.profiles (id, email, full_name, avatar_url, status)
+  google_name := coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name');
+
+  insert into public.profiles (id, email, full_name, avatar_url, status, job_title, team_id)
   values (
     new.id,
     coalesce(new.email, ''),
-    coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name'),
+    coalesce(nullif(trim(coalesce(inv.first_name, '') || ' ' || coalesce(inv.last_name, '')), ''), google_name),
     coalesce(new.raw_user_meta_data ->> 'avatar_url', new.raw_user_meta_data ->> 'picture'),
-    case when first_user then 'approved'::public.access_status else 'pending' end
+    case when first_user or inv.id is not null then 'approved'::public.access_status else 'pending' end,
+    inv.job_title,
+    inv.team_id
   );
+
   insert into public.user_roles (user_id, role)
-  values (new.id, case when first_user then 'admin'::public.app_role else 'user' end);
+  values (
+    new.id,
+    case
+      when first_user then 'admin'::public.app_role
+      when inv.id is not null then inv.role::public.app_role
+      else 'user'::public.app_role
+    end
+  );
+
+  if inv.id is not null then
+    update public.invitations set claimed_at = now(), claimed_by = new.id where id = inv.id;
+  end if;
   return new;
 end;
 $$;
@@ -149,6 +194,15 @@ create unique index if not exists teams_name_unique on public.teams (lower(name)
 
 alter table public.profiles add column if not exists job_title text;
 alter table public.profiles add column if not exists team_id uuid references public.teams (id) on delete set null;
+do $$ begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.profiles'::regclass and contype = 'f' and confrelid = 'public.teams'::regclass
+  ) then
+    alter table public.profiles
+      add constraint profiles_team_fk foreign key (team_id) references public.teams (id) on delete set null;
+  end if;
+end $$;
 
 alter table public.teams enable row level security;
 
@@ -235,3 +289,60 @@ end;
 $$;
 revoke all on function public.team_vibe(uuid, date) from public, anon;
 grant execute on function public.team_vibe(uuid, date) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Pre-registered members: staff prepare the person (name, email, job title, team, role).
+-- When that email signs in for the first time, the sign-up function above approves them directly.
+-- ---------------------------------------------------------------------------
+do $$ begin
+  alter table public.invitations
+    add constraint invitations_team_fk foreign key (team_id) references public.teams (id) on delete set null;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.invitations
+    add constraint invitations_created_by_fk foreign key (created_by) references public.profiles (id) on delete set null;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.invitations
+    add constraint invitations_claimed_by_fk foreign key (claimed_by) references public.profiles (id) on delete set null;
+exception when duplicate_object then null; end $$;
+alter table public.invitations enable row level security;
+
+drop policy if exists "invitations staff read" on public.invitations;
+create policy "invitations staff read" on public.invitations for select to authenticated
+  using (public.is_staff(auth.uid()));
+
+-- Managers can pre-register ordinary members; only admins can pre-register a manager.
+drop policy if exists "invitations staff insert" on public.invitations;
+create policy "invitations staff insert" on public.invitations for insert to authenticated
+  with check (
+    public.is_staff(auth.uid())
+    and (role = 'user' or public.has_role(auth.uid(), 'admin'))
+  );
+
+drop policy if exists "invitations staff delete" on public.invitations;
+create policy "invitations staff delete" on public.invitations for delete to authenticated
+  using (public.is_staff(auth.uid()) and claimed_at is null);
+
+-- ---------------------------------------------------------------------------
+-- Planning: where each person works each day. Everyone approved can read; you only write your own.
+-- ---------------------------------------------------------------------------
+create table if not exists public.schedule_entries (
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  day date not null,
+  status text not null check (status in ('office', 'remote', 'holiday', 'absence', 'trip', 'other', 'unavailable')),
+  location text not null default '',
+  message text not null default '',
+  updated_at timestamptz not null default now(),
+  primary key (user_id, day)
+);
+alter table public.schedule_entries enable row level security;
+
+drop policy if exists "schedule read" on public.schedule_entries;
+create policy "schedule read" on public.schedule_entries for select to authenticated
+  using (public.is_approved(auth.uid()));
+
+drop policy if exists "schedule write own" on public.schedule_entries;
+create policy "schedule write own" on public.schedule_entries for all to authenticated
+  using (user_id = auth.uid() and public.is_approved(auth.uid()))
+  with check (user_id = auth.uid() and public.is_approved(auth.uid()));

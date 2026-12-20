@@ -1,4 +1,4 @@
--- Worky — two example colleagues with a mood, to preview the team weather.
+-- Workly — two example colleagues with a mood, to preview the team weather.
 -- Run in: Supabase dashboard > SQL Editor. Run db/schema.sql first.
 -- They are placeholder accounts: nobody can sign in as them. To remove them, run the CLEANUP block at the bottom.
 
@@ -42,7 +42,7 @@ begin
   on conflict (user_id, day) do update set mood = excluded.mood;
 end $$;
 
--- Now open Worky, pick YOUR mood on the dashboard: with 3 answers the team weather appears.
+-- Now open Workly, pick YOUR mood on the dashboard: with 3 answers the team weather appears.
 -- Try a different mood each time to see the weather change.
 
 -- ---------------------------------------------------------------------------

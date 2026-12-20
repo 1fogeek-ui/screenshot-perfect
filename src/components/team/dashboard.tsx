@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { format, addDays } from "date-fns";
 import { ArrowRight, MapPin, CalendarDays, ArrowUpRight, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TODAY, entryKey, statuses, type Status, type Employee } from "@/lib/team/data";
+import { TODAY, dateKey, entryKey, statuses, type Status, type Employee } from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
 import {
   Avatar,
@@ -27,6 +27,21 @@ export function Dashboard() {
     { status: "holiday", label: "On holiday", caption: "A well-deserved break" },
     { status: "trip", label: "Working elsewhere", caption: "Out and about" },
   ];
+  // The next five working days, with who plans to be where (only what people have shared).
+  const upcoming = Array.from({ length: 10 }, (_, i) => addDays(TODAY, i + 1))
+    .filter((day) => day.getDay() !== 0 && day.getDay() !== 6)
+    .slice(0, 5)
+    .map((day) => {
+      const statusesThatDay = employees.map((e) => schedule[entryKey(e.id, day)]?.status);
+      const count = (list: (Status | undefined)[]) =>
+        statusesThatDay.filter((st) => st && list.includes(st)).length;
+      return {
+        day,
+        office: count(["office"]),
+        remote: count(["remote", "trip", "other"]),
+        away: count(["holiday", "absence", "unavailable"]),
+      };
+    });
   const available = employees.filter((e) => {
     const status = schedule[entryKey(e.id, TODAY)]?.status;
     return filter
@@ -150,41 +165,22 @@ export function Dashboard() {
         <section>
           <div className="section-heading">
             <h2>Looking ahead</h2>
-            <span className="rounded bg-trip px-2 py-1 text-[9px] text-trip-ink">Next 7 days</span>
+            <span className="rounded bg-trip px-2 py-1 text-[9px] text-trip-ink">Next 5 days</span>
           </div>
           <div className="border-t">
-            {[
-              {
-                day: addDays(TODAY, 1),
-                title: "A good day to connect",
-                description: "Your SRE team is getting together in Lyon.",
-                status: "office" as const,
-              },
-              {
-                day: addDays(TODAY, 3),
-                title: "A quieter day at the office",
-                description: "Several colleagues will be working remotely.",
-                status: "remote" as const,
-              },
-              {
-                day: addDays(TODAY, 7),
-                title: "Welcome back, Julie!",
-                description: "Julie returns from a well-deserved holiday.",
-                status: "holiday" as const,
-              },
-            ].map((item) => (
-              <div className="flex items-center gap-3 border-b py-3.5" key={item.title}>
-                <span
-                  className={`status-${item.status} flex size-10 shrink-0 flex-col items-center justify-center rounded-md`}
-                >
-                  <span className="text-[8px] uppercase">{format(item.day, "MMM")}</span>
-                  <span className="text-sm font-semibold leading-tight">
-                    {format(item.day, "d")}
-                  </span>
+            {upcoming.map(({ day, office, remote, away }) => (
+              <div className="flex items-center gap-3 border-b py-3.5" key={dateKey(day)}>
+                <span className="status-office flex size-10 shrink-0 flex-col items-center justify-center rounded-md">
+                  <span className="text-[8px] uppercase">{format(day, "MMM")}</span>
+                  <span className="text-sm font-semibold leading-tight">{format(day, "d")}</span>
                 </span>
                 <div>
-                  <p className="text-[11px] font-semibold">{item.title}</p>
-                  <p className="mt-1 text-[10px] text-muted-foreground">{item.description}</p>
+                  <p className="text-[11px] font-semibold">{format(day, "EEEE")}</p>
+                  <p className="mt-1 text-[10px] text-muted-foreground">
+                    {office + remote + away === 0
+                      ? "No plans shared yet"
+                      : `${office} at the office · ${remote} remote · ${away} away`}
+                  </p>
                 </div>
               </div>
             ))}

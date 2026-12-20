@@ -3,16 +3,16 @@ import { Colleagues } from "@/components/team/views";
 export const Route = createFileRoute("/_authenticated/colleagues")({
   head: () => ({
     meta: [
-      { title: "Colleagues · Worky" },
+      { title: "Colleagues · Workly" },
       {
         name: "description",
         content:
-          "Plan work locations and stay connected with your colleagues in Worky. Colleagues for your team.",
+          "Plan work locations and stay connected with your colleagues in Workly. Colleagues for your team.",
       },
-      { property: "og:title", content: "Colleagues · Worky" },
+      { property: "og:title", content: "Colleagues · Workly" },
       {
         property: "og:description",
-        content: "A shared view of team availability and work locations. Colleagues in Worky.",
+        content: "A shared view of team availability and work locations. Colleagues in Workly.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
