@@ -29,7 +29,11 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
-  const { data: profile } = useSuspenseQuery(currentProfileQuery);
+  const { data: profile } = useSuspenseQuery({
+    ...currentProfileQuery,
+    // Someone who is waiting is re-checked every 10 seconds, so they get in as soon as they are approved.
+    refetchInterval: (query) => (query.state.data?.status === "pending" ? 10_000 : false),
+  });
   const { queryClient } = Route.useRouteContext();
   if (!profile || profile.status !== "approved") {
     const rejected = profile?.status === "rejected";
@@ -40,20 +44,36 @@ function AuthenticatedLayout() {
             {rejected ? <Sparkles size={24} /> : <Clock size={24} />}
           </span>
           <h1 className="text-xl font-bold">
-            {rejected ? "Access not granted" : "Waiting for activation"}
+            {rejected ? "Accès refusé" : "En attente d’approbation"}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {rejected
-              ? "An administrator declined access for this account."
-              : "Your account was created. An administrator needs to activate it before you can enter Worky."}
+              ? "Un administrateur a refusé l’accès à ce compte."
+              : "Votre compte est bien créé. Un administrateur doit l’approuver avant que vous puissiez accéder à Worky."}
           </p>
-          <p className="mt-4 text-xs text-muted-foreground">{profile?.email}</p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {rejected
+              ? "An administrator declined access for this account."
+              : "Your account is waiting for approval by an administrator."}
+          </p>
+          {profile?.email && (
+            <p className="mt-4 rounded-md bg-muted px-3 py-2 text-xs font-medium">
+              {profile.email}
+            </p>
+          )}
+          {!rejected && (
+            <p className="mt-4 text-[11px] text-muted-foreground">
+              Cette page se met à jour toute seule dès que vous êtes approuvé(e).
+            </p>
+          )}
           <div className="mt-6 flex justify-center gap-2">
-            <Button variant="outline" onClick={() => queryClient.invalidateQueries()}>
-              Check again
-            </Button>
+            {!rejected && (
+              <Button variant="outline" onClick={() => queryClient.invalidateQueries()}>
+                Vérifier maintenant
+              </Button>
+            )}
             <Button variant="ghost" onClick={() => signOut(queryClient)}>
-              Sign out
+              Se déconnecter
             </Button>
           </div>
         </div>
