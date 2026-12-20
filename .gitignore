@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.vercel
+
+# Local environment overrides (publishable key for Worky's own Supabase project)
+.env.local

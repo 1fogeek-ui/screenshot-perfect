@@ -14,18 +14,12 @@ import {
   Laptop,
   Layers,
   Shield,
+  Crown,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  TODAY,
-  dateKey,
-  employees,
-  departments,
-  teamNames,
-  entryKey,
-  statuses,
-  type Employee,
-} from "@/lib/team/data";
+import { TODAY, dateKey, entryKey, isManager, statuses, type Employee } from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
 import {
   Avatar,
@@ -37,6 +31,8 @@ import {
   Legend,
 } from "./shared";
 import { Planning } from "./planning";
+import { TeamWeather } from "./vibe";
+import { AddMemberPicker, ConfirmDelete, NewTeamDialog, RemoveMemberButton } from "./org-admin";
 export function PlanningPage() {
   return (
     <main className="page fade-in">
@@ -52,7 +48,7 @@ export function PlanningPage() {
   );
 }
 export function MySchedule() {
-  const { schedule } = useTeam();
+  const { schedule, me } = useTeam();
   const [anchor, setAnchor] = useState(TODAY);
   const [selected, setSelected] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
@@ -112,7 +108,7 @@ export function MySchedule() {
         <div className="week-days">
           {days.map((day) => {
             const key = dateKey(day);
-            const entry = schedule[entryKey(1, day)];
+            const entry = schedule[entryKey(me.id, day)];
             return (
               <Button
                 key={key}
@@ -153,7 +149,7 @@ export function MySchedule() {
         </div>
         <div className="border-t">
           {Array.from({ length: 10 }, (_, i) => addDays(TODAY, i)).map((day) => {
-            const entry = schedule[entryKey(1, day)];
+            const entry = schedule[entryKey(me.id, day)];
             return (
               <div
                 className="flex items-center justify-between gap-4 border-b py-4"
@@ -197,15 +193,13 @@ export function MySchedule() {
   );
 }
 export function Colleagues() {
-  const { schedule, query, setQuery } = useTeam();
-  const [department, setDepartment] = useState("all");
+  const { schedule, query, setQuery, employees, teams } = useTeam();
+  const directory = { employees, teams };
   const [team, setTeam] = useState("all");
   const [person, setPerson] = useState<Employee | null>(null);
   const filtered = employees.filter(
     (e) =>
-      e.name.toLowerCase().includes(query.toLowerCase()) &&
-      (department === "all" || e.department === department) &&
-      (team === "all" || e.team === team),
+      e.name.toLowerCase().includes(query.toLowerCase()) && (team === "all" || e.team === team),
   );
   return (
     <main className="page fade-in">
@@ -216,7 +210,7 @@ export function Colleagues() {
         </div>
         <span className="flex items-center gap-2 text-sm text-muted-foreground">
           <Users size={17} />
-          20 colleagues
+          {employees.length} colleagues
         </span>
       </div>
       <div className="mb-6 flex flex-wrap gap-3">
@@ -232,24 +226,13 @@ export function Colleagues() {
         </div>
         <select
           className="form-control"
-          aria-label="Directory department"
-          value={department}
-          onChange={(e) => setDepartment(e.target.value)}
-        >
-          <option value="all">All departments</option>
-          {departments.map((d) => (
-            <option key={d}>{d}</option>
-          ))}
-        </select>
-        <select
-          className="form-control"
           aria-label="Directory team"
           value={team}
           onChange={(e) => setTeam(e.target.value)}
         >
           <option value="all">All teams</option>
-          {teamNames.map((t) => (
-            <option key={t}>{t}</option>
+          {teams.map((t) => (
+            <option key={t.name}>{t.name}</option>
           ))}
         </select>
       </div>
@@ -269,7 +252,14 @@ export function Colleagues() {
               </div>
               <h2 className="text-sm font-bold">{e.name}</h2>
               <p className="mb-1 mt-1 text-xs font-normal text-muted-foreground">{e.role}</p>
-              <p className="mb-5 text-[10px] font-normal text-muted-foreground">{e.team}</p>
+              <p className="mb-5 flex items-center gap-1.5 text-[10px] font-normal text-muted-foreground">
+                {e.team || "No team"}
+                {isManager(directory, e) && (
+                  <span className="inline-flex items-center gap-1 font-semibold text-trip-ink">
+                    <Crown size={10} /> Manager
+                  </span>
+                )}
+              </p>
               <div className="flex items-center justify-between gap-2 border-t pt-3">
                 {entry && <StatusBadge status={entry.status} />}
                 <span className="text-[10px] font-normal text-muted-foreground">
@@ -290,10 +280,25 @@ export function Colleagues() {
   );
 }
 export function Teams() {
-  const { schedule } = useTeam();
-  const [team, setTeam] = useState(teamNames[0] ?? "Infrastructure / SRE");
+  const {
+    schedule,
+    employees,
+    teams,
+    canManageTeams,
+    changeManager,
+    deleteTeam,
+    error,
+    dismissError,
+  } = useTeam();
+  const [selected, setSelected] = useState(teams[0]?.name ?? "");
   const [person, setPerson] = useState<Employee | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const current = teams.find((t) => t.name === selected) ?? teams[0];
+  const team = current?.name ?? "";
   const members = employees.filter((e) => e.team === team);
+  const manager = employees.find((e) => e.id === current?.managerId) ?? null;
+  const unassigned = employees.filter((e) => !e.team);
   return (
     <main className="page fade-in">
       <div className="page-heading">
@@ -301,93 +306,208 @@ export function Teams() {
           <h1>Our teams</h1>
           <p>Find your people, and find your rhythm.</p>
         </div>
-        <span className="text-sm text-muted-foreground">{teamNames.length} teams</span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted-foreground">{teams.length} teams</span>
+          {canManageTeams && (
+            <Button onClick={() => setCreating(true)}>
+              <Plus />
+              New team
+            </Button>
+          )}
+        </div>
       </div>
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 flex items-center justify-between gap-3 rounded-md border border-destructive/40 bg-card p-3 text-sm text-destructive"
+        >
+          <span>That change could not be saved: {error}</span>
+          <Button variant="ghost" size="sm" onClick={dismissError}>
+            Dismiss
+          </Button>
+        </div>
+      )}
       <div className="mb-8 grid grid-cols-3 gap-3 max-lg:grid-cols-2 max-sm:grid-cols-1">
-        {teamNames.map((name, i) => {
-          const members = employees.filter((e) => e.team === name);
+        {teams.map((t, i) => {
+          const count = employees.filter((e) => e.team === t.name).length;
+          const lead = employees.find((e) => e.id === t.managerId);
           return (
             <Button
-              key={name}
+              key={t.name}
               variant="outline"
-              className={`h-auto justify-start gap-3 whitespace-normal p-4 text-left ${team === name ? "border-foreground bg-accent" : ""}`}
-              onClick={() => setTeam(name)}
+              className={`h-auto justify-start gap-3 whitespace-normal p-4 text-left ${team === t.name ? "border-foreground bg-accent" : ""}`}
+              onClick={() => setSelected(t.name)}
             >
               <span
-                className={`status-${["office", "remote", "trip", "holiday", "absence", "remote"][i] ?? "office"} flex size-10 shrink-0 items-center justify-center rounded-md`}
+                className={`status-${["office", "remote", "trip", "holiday", "absence", "remote"][i % 6] ?? "office"} flex size-10 shrink-0 items-center justify-center rounded-md`}
               >
                 <Layers size={19} />
               </span>
               <span>
-                <span className="block text-xs font-bold">{name}</span>
+                <span className="block text-xs font-bold">{t.name}</span>
                 <span className="mt-1 block text-[10px] font-normal text-muted-foreground">
-                  {members.length} members
+                  {count} {count === 1 ? "member" : "members"}
+                </span>
+                <span className="mt-0.5 block text-[10px] font-normal text-muted-foreground">
+                  Manager · {lead?.name ?? "none"}
                 </span>
               </span>
             </Button>
           );
         })}
       </div>
-      <div className="section-heading">
-        <div>
-          <h2>{team}</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Team manager · {team === "Infrastructure / SRE" ? "Alexandre Simon" : "Manon Girard"}
-          </p>
-        </div>
-        <span className="rounded-md bg-trip px-3 py-1 text-xs text-trip-ink">
-          {
-            members.filter((e) =>
-              ["office", "remote", "trip", "other"].includes(
-                schedule[entryKey(e.id, TODAY)]?.status ?? "",
-              ),
-            ).length
-          }{" "}
-          available today
-        </span>
-      </div>
-      <div className="border-t">
-        {members.map((e) => {
-          const entry = schedule[entryKey(e.id, TODAY)];
-          return (
-            <div
-              key={e.id}
-              className="flex flex-wrap items-center justify-between gap-4 border-b py-4"
-            >
-              <Button
-                variant="ghost"
-                className="h-auto justify-start px-0"
-                onClick={() => setPerson(e)}
-              >
-                <Avatar employee={e} />
-                <span className="text-left">
-                  <span className="block text-xs font-semibold">{e.name}</span>
-                  <span className="mt-1 block text-[10px] font-normal text-muted-foreground">
-                    {e.role}
-                  </span>
-                </span>
-              </Button>
-              <div className="flex flex-wrap items-center gap-5">
-                {entry && <StatusBadge status={entry.status} />}
-                <div className="flex gap-2">
-                  {Array.from({ length: 5 }, (_, i) => addDays(TODAY, i)).map((day) => {
-                    const status = schedule[entryKey(e.id, day)]?.status;
-                    return (
-                      <span
-                        key={dateKey(day)}
-                        title={status ? statuses[status].label : "Not set"}
-                        className={`status-${status ?? "unavailable"} flex size-7 items-center justify-center rounded text-[9px]`}
-                      >
-                        {format(day, "EEEEE")}
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
+      {!current && (
+        <p className="py-10 text-center text-sm text-muted-foreground">
+          No teams yet.{canManageTeams ? " Create the first one with “New team”." : ""}
+        </p>
+      )}
+      {current && (
+        <>
+          <div className="section-heading">
+            <div>
+              <h2>{team}</h2>
+              <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                {manager ? (
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 font-semibold text-foreground"
+                    onClick={() => setPerson(manager)}
+                  >
+                    <Avatar employee={manager} size={20} />
+                    Team manager · {manager.name}
+                  </button>
+                ) : (
+                  <span>No manager assigned</span>
+                )}
+              </p>
             </div>
-          );
-        })}
-      </div>
+            <span className="rounded-md bg-trip px-3 py-1 text-xs text-trip-ink">
+              {
+                members.filter((e) =>
+                  ["office", "remote", "trip", "other"].includes(
+                    schedule[entryKey(e.id, TODAY)]?.status ?? "",
+                  ),
+                ).length
+              }{" "}
+              available today
+            </span>
+          </div>
+          <div className="mb-5 max-w-xl">
+            <TeamWeather team={current} />
+          </div>
+          {canManageTeams && (
+            <div className="mb-5 flex flex-wrap items-center gap-3 rounded-md border bg-card p-3">
+              <label className="flex items-center gap-2 text-xs">
+                <span className="label m-0">Manager</span>
+                <select
+                  className="form-control"
+                  aria-label="Team manager"
+                  value={current.managerId ?? ""}
+                  onChange={(e) => changeManager(team, e.target.value || null)}
+                >
+                  <option value="">No manager</option>
+                  {employees.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <AddMemberPicker team={team} />
+              <Button variant="outline" className="ml-auto" onClick={() => setDeleting(true)}>
+                <Trash2 />
+                Delete team
+              </Button>
+            </div>
+          )}
+          <div className="border-t">
+            {members.map((e) => {
+              const entry = schedule[entryKey(e.id, TODAY)];
+              return (
+                <div
+                  key={e.id}
+                  className="flex flex-wrap items-center justify-between gap-4 border-b py-4"
+                >
+                  <Button
+                    variant="ghost"
+                    className="h-auto justify-start px-0"
+                    onClick={() => setPerson(e)}
+                  >
+                    <Avatar employee={e} />
+                    <span className="text-left">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold">
+                        {e.name}
+                        {e.id === current.managerId && (
+                          <span className="inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-[9px] text-trip-ink">
+                            <Crown size={10} /> Manager
+                          </span>
+                        )}
+                      </span>
+                      <span className="mt-1 block text-[10px] font-normal text-muted-foreground">
+                        {e.role}
+                      </span>
+                    </span>
+                  </Button>
+                  <div className="flex flex-wrap items-center gap-5">
+                    {entry && <StatusBadge status={entry.status} />}
+                    <div className="flex gap-2">
+                      {Array.from({ length: 5 }, (_, i) => addDays(TODAY, i)).map((day) => {
+                        const status = schedule[entryKey(e.id, day)]?.status;
+                        return (
+                          <span
+                            key={dateKey(day)}
+                            title={status ? statuses[status].label : "Not set"}
+                            className={`status-${status ?? "unavailable"} flex size-7 items-center justify-center rounded text-[9px]`}
+                          >
+                            {format(day, "EEEEE")}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    {canManageTeams && <RemoveMemberButton id={e.id} name={e.name} />}
+                  </div>
+                </div>
+              );
+            })}
+            {!members.length && (
+              <p className="border-b py-8 text-center text-sm text-muted-foreground">
+                This team has no members yet.
+              </p>
+            )}
+          </div>
+        </>
+      )}
+      {canManageTeams && unassigned.length > 0 && (
+        <section className="mt-10 border-t pt-6">
+          <div className="section-heading">
+            <h2>Not in a team</h2>
+            <span className="text-xs text-muted-foreground">{unassigned.length} people</span>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {unassigned.map((e) => (
+              <Button key={e.id} variant="outline" onClick={() => setPerson(e)}>
+                <Avatar employee={e} size={24} />
+                {e.name}
+              </Button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Pick a team above, then use “Add a member” to place them.
+          </p>
+        </section>
+      )}
+      {creating && <NewTeamDialog onClose={() => setCreating(false)} onCreated={setSelected} />}
+      {deleting && current && (
+        <ConfirmDelete
+          title={`Delete “${team}”?`}
+          description={`${members.length} ${members.length === 1 ? "person" : "people"} will stay in the directory but will no longer belong to a team.`}
+          onConfirm={() => {
+            deleteTeam(team);
+            setSelected("");
+          }}
+          onClose={() => setDeleting(false)}
+        />
+      )}
       <ProfileDialog employee={person} onClose={() => setPerson(null)} />
     </main>
   );
@@ -395,6 +515,7 @@ export function Teams() {
 export function SettingsPage() {
   const [activity, setActivity] = useState(true);
   const [digest, setDigest] = useState(false);
+  const { me } = useTeam();
   const [office, setOffice] = useState("Lyon office");
   const [saved, setSaved] = useState(false);
   return (
@@ -414,7 +535,7 @@ export function SettingsPage() {
           <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">
             <label>
               <span className="label">Workspace name</span>
-              <input className="form-control" readOnly value="CrossTeamSpace" />
+              <input className="form-control" readOnly value={me.team || "No team yet"} />
             </label>
             <label>
               <span className="label">Default office</span>

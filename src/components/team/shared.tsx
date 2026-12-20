@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Building2,
   Laptop,
@@ -10,11 +10,23 @@ import {
   Check,
   ArrowUpRight,
   CalendarDays,
+  Camera,
+  Trash2,
+  Crown,
 } from "lucide-react";
 import { format, addDays } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { TODAY, statuses, dateKey, entryKey, type Status, type Employee } from "@/lib/team/data";
+import {
+  TODAY,
+  statuses,
+  dateKey,
+  entryKey,
+  isManager,
+  managerOf,
+  type Status,
+  type Employee,
+} from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
 export const statusIcons = {
   office: Building2,
@@ -38,6 +50,19 @@ export function StatusBadge({ status, small = false }: { status: Status; small?:
 }
 export function Avatar({ employee, size = 38 }: { employee: Employee; size?: number }) {
   const variant = employee.avatar;
+  if (employee.photo) {
+    return (
+      <img
+        className={`avatar avatar-${size}`}
+        src={employee.photo}
+        width={size}
+        height={size}
+        alt={employee.name}
+        style={{ objectFit: "cover" }}
+        referrerPolicy="no-referrer"
+      />
+    );
+  }
   return (
     <svg
       className={`avatar avatar-${size}`}
@@ -142,8 +167,8 @@ export function ScheduleEditor({
   onOpenChange: (open: boolean) => void;
   initialDays?: string[];
 }) {
-  const { schedule, save } = useTeam();
-  const existing = schedule[entryKey(1, initialDays?.[0] ?? dateKey(TODAY))];
+  const { schedule, save, me } = useTeam();
+  const existing = schedule[entryKey(me.id, initialDays?.[0] ?? dateKey(TODAY))];
   const [status, setStatus] = useState<Status>(existing?.status ?? "office");
   const [start, setStart] = useState(initialDays?.[0] ?? dateKey(TODAY));
   const [end, setEnd] = useState(initialDays?.at(-1) ?? dateKey(TODAY));
@@ -280,8 +305,10 @@ export function ProfileDialog({
   onClose: () => void;
   day?: Date;
 }) {
-  const { schedule } = useTeam();
+  const { schedule, employees, teams } = useTeam();
   if (!employee) return null;
+  const directory = { employees, teams };
+  const manager = managerOf(directory, employee);
   const entry = schedule[entryKey(employee.id, day)];
   return (
     <Dialog
@@ -298,21 +325,35 @@ export function ProfileDialog({
           <div>
             <h2 className="text-xl font-bold">{employee.name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{employee.role}</p>
+            {isManager(directory, employee) && (
+              <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-trip-ink">
+                <Crown size={12} /> Team manager
+              </p>
+            )}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-5 border-y py-5">
           <div>
-            <p className="label">Department</p>
-            <p className="text-sm">{employee.department}</p>
-          </div>
-          <div>
             <p className="label">Team</p>
-            <p className="text-sm">{employee.team}</p>
+            <p className="text-sm">{employee.team || "No team"}</p>
           </div>
           <div>
             <p className="label">Manager</p>
-            <p className="text-sm">{employee.manager}</p>
+            <p className="text-sm">{manager?.name ?? "—"}</p>
           </div>
+          {(employee.company || employee.email) && (
+            <div>
+              <p className="label">Company</p>
+              <p className="text-sm">
+                {employee.company || "—"}
+                {employee.email && (
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {employee.email}
+                  </span>
+                )}
+              </p>
+            </div>
+          )}
           <div>
             <p className="label">Work location</p>
             <p className="text-sm">{entry?.location ?? "Not set"}</p>
@@ -343,8 +384,8 @@ export function ProfileDialog({
   );
 }
 export function QuickStatus() {
-  const { schedule, save } = useTeam();
-  const entry = schedule[entryKey(1, TODAY)];
+  const { schedule, save, me } = useTeam();
+  const entry = schedule[entryKey(me.id, TODAY)];
   return (
     <div className="flex flex-wrap gap-2">
       {(["office", "remote", "absence"] as Status[]).map((status) => {
@@ -383,5 +424,163 @@ export function UpdateButton() {
       </Button>
       {open && <ScheduleEditor open={open} onOpenChange={setOpen} />}
     </>
+  );
+}
+
+const PHOTO_SIZE = 256;
+/** Crops to a centred square and shrinks the image so it stays light in memory. */
+function readPhoto(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const side = Math.min(image.width, image.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = PHOTO_SIZE;
+      const context = canvas.getContext("2d");
+      if (!context) return reject(new Error("Canvas unavailable"));
+      context.drawImage(
+        image,
+        (image.width - side) / 2,
+        (image.height - side) / 2,
+        side,
+        side,
+        0,
+        0,
+        PHOTO_SIZE,
+        PHOTO_SIZE,
+      );
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.85));
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("This file is not a readable image."));
+    };
+    image.src = url;
+  });
+}
+export function EditProfileDialog({ onClose }: { onClose: () => void }) {
+  const { me, googlePhoto, updateMyProfile } = useTeam();
+  const [name, setName] = useState(me.name);
+  const [role, setRole] = useState(me.role);
+  const [photo, setPhoto] = useState<string | null>(me.photo);
+  const [error, setError] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const preview = { ...me, name: name || me.name, photo };
+  async function pick(file: File | undefined) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image file.");
+      return;
+    }
+    try {
+      setPhoto(await readPhoto(file));
+      setError("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "This image could not be read.");
+    }
+  }
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogTitle>My profile</DialogTitle>
+        <DialogDescription>
+          Your name and photo are shown to your colleagues. Changes last for this session.
+        </DialogDescription>
+        <div className="flex items-center gap-4 py-3">
+          <Avatar employee={preview} size={70} />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => input.current?.click()}
+            >
+              <Camera /> Upload a photo
+            </Button>
+            {googlePhoto && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={photo === googlePhoto}
+                onClick={() => setPhoto(googlePhoto)}
+              >
+                Use my Google photo
+              </Button>
+            )}
+            {photo && (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setPhoto(null)}>
+                <Trash2 /> Remove
+              </Button>
+            )}
+            <input
+              ref={input}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              aria-label="Profile photo"
+              onChange={(e) => {
+                void pick(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </div>
+        </div>
+        {error && <p className="text-xs text-destructive">{error}</p>}
+        <div className="grid grid-cols-2 gap-5 border-t py-5 max-sm:grid-cols-1">
+          <label>
+            <span className="label">Full name</span>
+            <input
+              className="form-control w-full"
+              value={name}
+              maxLength={80}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <label>
+            <span className="label">Job title</span>
+            <input
+              className="form-control w-full"
+              value={role}
+              maxLength={80}
+              onChange={(e) => setRole(e.target.value)}
+            />
+          </label>
+          <div>
+            <p className="label">Email</p>
+            <p className="text-sm">{me.email || "—"}</p>
+          </div>
+          <div>
+            <p className="label">Company</p>
+            <p className="text-sm">{me.company || "—"}</p>
+          </div>
+          <div>
+            <p className="label">Team</p>
+            <p className="text-sm">{me.team || "No team"}</p>
+          </div>
+        </div>
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            disabled={!name.trim() || !role.trim()}
+            onClick={() => {
+              updateMyProfile({ name, role, photo });
+              onClose();
+            }}
+          >
+            <Check /> Save profile
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

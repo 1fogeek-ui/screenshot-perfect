@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { format, addDays } from "date-fns";
 import { ArrowRight, MapPin, CalendarDays, ArrowUpRight, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TODAY, employees, entryKey, statuses, type Status, type Employee } from "@/lib/team/data";
+import { TODAY, entryKey, statuses, type Status, type Employee } from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
 import {
   Avatar,
@@ -15,8 +15,9 @@ import {
   statusIcons,
 } from "./shared";
 import { Planning } from "./planning";
+import { MoodPicker, TeamWeather } from "./vibe";
 export function Dashboard() {
-  const { schedule } = useTeam();
+  const { schedule, employees, me, teams } = useTeam();
   const [filter, setFilter] = useState<Status | null>(null);
   const [person, setPerson] = useState<Employee | null>(null);
   const categories: { status: Status; label: string; caption: string }[] = [
@@ -41,7 +42,7 @@ export function Dashboard() {
             {format(TODAY, "EEEE, d MMMM yyyy")}
           </div>
           <h1>
-            Hello Fissal! <span className="ml-1">👋</span>
+            Hello {me.name.split(" ")[0]}! <span className="ml-1">👋</span>
           </h1>
           <p>A new week, a little more together. Here’s where everyone is today.</p>
         </div>
@@ -65,11 +66,15 @@ export function Dashboard() {
         </div>
         <DeskArt />
       </section>
+      <div className="mb-8 grid grid-cols-2 gap-4 max-lg:grid-cols-1">
+        <MoodPicker />
+        <TeamWeather team={teams.find((t) => t.name === me.team)} />
+      </div>
       <div className="section-heading">
         <h2>Today at a glance</h2>
         <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
           <Users size={13} />
-          20 colleagues
+          {employees.length} colleagues
         </span>
       </div>
       <div className="summary-grid mb-8 grid grid-cols-5 gap-3">

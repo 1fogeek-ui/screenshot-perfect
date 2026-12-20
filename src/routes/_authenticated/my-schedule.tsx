@@ -3,17 +3,16 @@ import { MySchedule } from "@/components/team/views";
 export const Route = createFileRoute("/_authenticated/my-schedule")({
   head: () => ({
     meta: [
-      { title: "My schedule · CrossTeamSpace" },
+      { title: "My schedule · Worky" },
       {
         name: "description",
         content:
-          "Plan work locations and stay connected with your colleagues in CrossTeamSpace. My schedule for your team.",
+          "Plan work locations and stay connected with your colleagues in Worky. My schedule for your team.",
       },
-      { property: "og:title", content: "My schedule · CrossTeamSpace" },
+      { property: "og:title", content: "My schedule · Worky" },
       {
         property: "og:description",
-        content:
-          "A shared view of team availability and work locations. My schedule in CrossTeamSpace.",
+        content: "A shared view of team availability and work locations. My schedule in Worky.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

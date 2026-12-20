@@ -25,8 +25,8 @@ import { signOut } from "@/lib/auth/sign-out";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { useTeam } from "@/lib/team/context";
-import { TODAY, employees } from "@/lib/team/data";
-import { Avatar, ProfileDialog } from "./shared";
+import { TODAY } from "@/lib/team/data";
+import { Avatar, EditProfileDialog } from "./shared";
 const navigation = [
   { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { title: "Team Planning", path: "/team-planning", icon: CalendarDays },
@@ -37,17 +37,17 @@ const navigation = [
 ] as const;
 export function AppShell({ children, profile }: { children: ReactNode; profile: CurrentProfile }) {
   const queryClient = useQueryClient();
-  const items = profile.isAdmin
+  const items = profile.canManage
     ? [...navigation, { title: "Access requests", path: "/admin", icon: ShieldCheck } as const]
     : navigation;
   const [collapsed, setCollapsed] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const { notifications, clearNotifications, query, setQuery } = useTeam();
+  const { notifications, clearNotifications, query, setQuery, employees, me } = useTeam();
   const path = useRouterState({ select: (router) => router.location.pathname });
+  const workspaceName = me.team || "No team yet";
   const page = items.find((n) => n.path === path)?.title ?? "Dashboard";
-  const me = employees[0];
   return (
     <div className="min-h-screen">
       <aside
@@ -59,7 +59,7 @@ export function AppShell({ children, profile }: { children: ReactNode; profile: 
           </span>
           {!collapsed && (
             <span className="brand text-[15px] font-extrabold">
-              CrossTeamSpace<span className="ml-0.5 text-office-ink">.</span>
+              Worky<span className="ml-0.5 text-office-ink">.</span>
             </span>
           )}
         </Link>
@@ -67,11 +67,13 @@ export function AppShell({ children, profile }: { children: ReactNode; profile: 
           <Button variant="outline" className="mb-7 h-12 w-full justify-start gap-2.5" asChild>
             <Link to="/teams">
               <span className="flex size-6 shrink-0 items-center justify-center rounded bg-remote text-xs font-bold">
-                C
+                {workspaceName.charAt(0).toUpperCase()}
               </span>
               {!collapsed && (
                 <>
-                  <span className="text-xs">CrossTeam workspace</span>
+                  <span className="truncate text-xs" title={workspaceName}>
+                    {workspaceName}
+                  </span>
                   <ChevronDown className="ml-auto" />
                 </>
               )}
@@ -114,10 +116,10 @@ export function AppShell({ children, profile }: { children: ReactNode; profile: 
             </div>
           )}
           <div className="flex items-center gap-2 border-t pt-4">
-            {me && <Avatar employee={me} size={35} />}
+            <Avatar employee={me} size={35} />
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold">{profile.fullName ?? profile.email}</p>
+                <p className="truncate text-xs font-semibold">{me.name}</p>
                 <p className="mt-0.5 truncate text-[10px] text-muted-foreground">{profile.email}</p>
               </div>
             )}
@@ -164,7 +166,7 @@ export function AppShell({ children, profile }: { children: ReactNode; profile: 
             </Button>
             <span className="text-[13px] font-medium">{page}</span>
             <span className="desktop-label text-border">/</span>
-            <span className="desktop-label text-xs text-muted-foreground">Workspace</span>
+            <span className="desktop-label text-xs text-muted-foreground">{workspaceName}</span>
           </div>
           <div className="flex items-center gap-4">
             <div className="relative hidden sm:block">
@@ -248,18 +250,18 @@ export function AppShell({ children, profile }: { children: ReactNode; profile: 
               aria-label="My profile"
               onClick={() => setProfileOpen(true)}
             >
-              {me && <Avatar employee={me} size={33} />}
+              <Avatar employee={me} size={33} />
               <ChevronDown className="hidden sm:block" />
             </Button>
           </div>
         </header>
         {children}
         <footer className="flex justify-between px-9 pb-6 pt-3 text-[10px] text-muted-foreground">
-          <span>CrossTeamSpace · A good place to work together</span>
+          <span>Worky · A good place to work together</span>
           <span className="hidden sm:block">Demo workspace · {format(TODAY, "MMMM yyyy")}</span>
         </footer>
       </div>
-      {profileOpen && me && <ProfileDialog employee={me} onClose={() => setProfileOpen(false)} />}
+      {profileOpen && <EditProfileDialog onClose={() => setProfileOpen(false)} />}
     </div>
   );
 }

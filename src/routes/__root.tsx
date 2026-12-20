@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 
 function NotFoundComponent() {
@@ -83,13 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "CrossTeamSpace · Your team, connected" },
+      { title: "Worky · Your team, connected" },
       {
         name: "description",
         content: "A shared workspace for team availability and daily work locations.",
       },
-      { name: "author", content: "CrossTeamSpace" },
-      { property: "og:title", content: "CrossTeamSpace · Your team, connected" },
+      { name: "author", content: "Worky" },
+      { property: "og:title", content: "Worky · Your team, connected" },
       {
         property: "og:description",
         content: "Plan your workweek and see where your colleagues are working.",

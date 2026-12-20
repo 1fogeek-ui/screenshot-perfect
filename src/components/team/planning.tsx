@@ -19,29 +19,20 @@ import {
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import {
-  TODAY,
-  employees,
-  departments,
-  teamNames,
-  dateKey,
-  entryKey,
-  type Employee,
-} from "@/lib/team/data";
+import { TODAY, dateKey, entryKey, type Employee } from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
 import { Avatar, Legend, ProfileDialog, ScheduleEditor, statusIcons } from "./shared";
 import { statuses } from "@/lib/team/data";
 export function Planning({ preview = false }: { preview?: boolean }) {
   const [anchor, setAnchor] = useState(TODAY);
   const [view, setView] = useState("Week");
-  const [department, setDepartment] = useState("all");
   const [team, setTeam] = useState("all");
   const [search, setSearch] = useState("");
   const [extraFilters, setExtraFilters] = useState(false);
   const [scope, setScope] = useState("all");
   const [selected, setSelected] = useState<{ employee: Employee; day: Date } | null>(null);
   const [editDay, setEditDay] = useState<string | null>(null);
-  const { schedule, query } = useTeam();
+  const { schedule, query, employees, teams, me } = useTeam();
   const days =
     view === "Day"
       ? [anchor]
@@ -52,9 +43,8 @@ export function Planning({ preview = false }: { preview?: boolean }) {
           );
   const filtered = employees.filter(
     (e) =>
-      (department === "all" || e.department === department) &&
       (team === "all" || e.team === team) &&
-      (scope !== "me" || e.id === 1) &&
+      (scope !== "me" || e.id === me.id) &&
       e.name.toLowerCase().includes((search || query).toLowerCase()),
   );
   const visible = preview ? filtered.slice(0, 5) : filtered;
@@ -68,7 +58,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
     );
   }
   function choose(employee: Employee, day: Date) {
-    if (employee.id === 1) setEditDay(dateKey(day));
+    if (employee.id === me.id) setEditDay(dateKey(day));
     else setSelected({ employee, day });
   }
   return (
@@ -135,17 +125,6 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                 ))}
               </div>
             )}
-            <select
-              className="form-control h-8 text-[11px]"
-              aria-label="Filter by department"
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-            >
-              <option value="all">All departments</option>
-              {departments.map((d) => (
-                <option key={d}>{d}</option>
-              ))}
-            </select>
             <Button
               variant="outline"
               size="icon"
@@ -166,9 +145,11 @@ export function Planning({ preview = false }: { preview?: boolean }) {
               onChange={(e) => setTeam(e.target.value)}
             >
               <option value="all">All teams</option>
-              {teamNames.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
+              {teams
+                .map((t) => t.name)
+                .map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
             </select>
             <select
               className="form-control"
@@ -192,7 +173,6 @@ export function Planning({ preview = false }: { preview?: boolean }) {
             <Button
               variant="ghost"
               onClick={() => {
-                setDepartment("all");
                 setTeam("all");
                 setScope("all");
                 setSearch("");
@@ -286,7 +266,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                         <span className="min-w-0">
                           <span className="block text-[11px] font-semibold">
                             {employee.name}
-                            {employee.id === 1 && (
+                            {employee.id === me.id && (
                               <span className="ml-1 text-[9px] text-muted-foreground">(you)</span>
                             )}
                           </span>
