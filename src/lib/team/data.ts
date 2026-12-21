@@ -7,7 +7,7 @@ export const statuses = {
   office: { label: "Office", location: "Office", icon: "building", tone: "office" },
   remote: { label: "Remote", location: "Home", icon: "laptop", tone: "remote" },
   holiday: { label: "Holiday", location: "On holiday", icon: "sun", tone: "holiday" },
-  absence: { label: "Absent", location: "Away", icon: "coffee", tone: "absence" },
+  absence: { label: "Absent", location: "Away", icon: "door", tone: "absence" },
   trip: { label: "Business trip", location: "Business trip", icon: "plane", tone: "trip" },
   other: { label: "Other location", location: "Other location", icon: "pin", tone: "trip" },
   unavailable: {

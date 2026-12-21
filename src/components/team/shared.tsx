@@ -3,7 +3,7 @@ import {
   Building2,
   Laptop,
   Sun,
-  Coffee,
+  DoorOpen,
   Plane,
   MapPin,
   Minus,
@@ -33,11 +33,31 @@ export const statusIcons = {
   office: Building2,
   remote: Laptop,
   holiday: Sun,
-  absence: Coffee,
+  absence: DoorOpen,
   trip: Plane,
   other: MapPin,
   unavailable: Minus,
 };
+const tileColors: Record<Status, string> = {
+  office: "#FFF0B3",
+  remote: "#DCEBFA",
+  holiday: "#FFE3CC",
+  absence: "#E9DFF5",
+  trip: "#D5F2E6",
+  other: "#FADCE3",
+  unavailable: "#ECECEA",
+};
+export function StatusTile({ status }: { status: Status }) {
+  const Icon = statusIcons[status];
+  return (
+    <span
+      className="grid size-7 shrink-0 place-items-center rounded-lg text-[#1D1D1B]"
+      style={{ background: tileColors[status] }}
+    >
+      <Icon size={16} strokeWidth={1.8} />
+    </span>
+  );
+}
 export function StatusBadge({ status, small = false }: { status: Status; small?: boolean }) {
   const Icon = statusIcons[status];
   return (
@@ -188,20 +208,21 @@ export function ScheduleEditor({
         </DialogDescription>
         <div className="grid grid-cols-2 gap-2">
           {(Object.keys(statuses) as Status[]).map((s) => {
-            const Icon = statusIcons[s];
             return (
               <Button
                 key={s}
                 variant="outline"
                 className={
-                  status === s ? `status-${s} border-foreground justify-start` : "justify-start"
+                  status === s
+                    ? "h-11 justify-start border-[#F5D36A] bg-[#FFF7D6] text-foreground hover:bg-[#FFF7D6]"
+                    : "h-11 justify-start"
                 }
                 onClick={() => {
                   setStatus(s);
                   setLocation(statuses[s].location);
                 }}
               >
-                <Icon />
+                <StatusTile status={s} />
                 {statuses[s].label}
                 {status === s && <Check className="ml-auto" />}
               </Button>
