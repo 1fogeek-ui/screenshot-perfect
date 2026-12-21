@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Lock } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MoodIcon } from "@/components/brand/icons";
 import {
   computeVibe,
   moodKeys,
@@ -34,20 +34,22 @@ export function MoodPicker() {
         <Lock size={12} />
         Only your team’s overall weather is shared, never your own answer.
       </p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Your mood today">
+      <div className="flex flex-wrap gap-2.5" role="group" aria-label="Your mood today">
         {moodKeys.map((key: Mood) => (
-          <Button
+          <button
             key={key}
             type="button"
-            variant="outline"
-            size="sm"
             aria-pressed={myMood === key}
-            className={myMood === key ? "border-foreground bg-accent" : "bg-card"}
             onClick={() => setMyMood(key)}
+            className={`flex w-[74px] flex-col items-center gap-1.5 rounded-xl border px-1 py-2.5 text-[11px] transition-colors ${
+              myMood === key
+                ? "border-[#F5D36A] bg-[#FFF7D6] font-semibold"
+                : "bg-card hover:bg-accent"
+            }`}
           >
-            <span aria-hidden>{moods[key].emoji}</span>
+            <MoodIcon mood={key} size={40} />
             {moods[key].label}
-          </Button>
+          </button>
         ))}
       </div>
     </section>
@@ -102,8 +104,8 @@ function WeatherCard({ team, vibe, counts }: { team: string; vibe: Vibe; counts:
             {moodKeys
               .filter((key) => (counts[key] ?? 0) > 0)
               .map((key) => (
-                <span key={key} title={moods[key].label}>
-                  {moods[key].emoji} {counts[key]}
+                <span key={key} title={moods[key].label} className="inline-flex items-center gap-1">
+                  <MoodIcon mood={key} size={20} /> {counts[key]}
                 </span>
               ))}
           </div>

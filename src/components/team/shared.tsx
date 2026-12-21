@@ -28,6 +28,7 @@ import {
   type Employee,
 } from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
+import { LaptopArt } from "@/components/brand/icons";
 export const statusIcons = {
   office: Building2,
   remote: Laptop,
@@ -114,33 +115,7 @@ export function Avatar({ employee, size = 38 }: { employee: Employee; size?: num
   );
 }
 export function DeskArt() {
-  return (
-    <svg
-      className="desk-art"
-      viewBox="0 0 240 145"
-      aria-label="A sunny workspace with a laptop and plant"
-      role="img"
-    >
-      <g stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" fill="none">
-        <path d="M35 104h178M51 105l-8 31m153-31 8 31" />
-        <rect x="69" y="38" width="88" height="59" rx="5" className="avatar-bg-2" />
-        <path d="M73 94h84l14 10H58z" className="portrait-shirt" />
-        <path d="M79 49h43m-43 8h58m-58 8h27m-27 8h51" />
-        <rect x="137" y="26" width="31" height="38" rx="4" className="avatar-bg-0" />
-        <path d="m145 47 5 5 10-13" />
-        <path d="M183 104l-5-27h27l-5 27z" className="avatar-bg-3" />
-        <path
-          d="M191 77V48m0 17c-15 0-22-12-12-17 8-2 12 17 12 17zm1-9c0-19 13-26 17-17 4 10-17 17-17 17z"
-          className="avatar-bg-3"
-        />
-        <path d="M35 103V82h15v21m0-16c14-3 13 12 0 10" className="avatar-bg-4" />
-        <path d="M44 71c-7-7 5-9 0-16" />
-        <circle cx="197" cy="20" r="7" className="avatar-bg-4" />
-        <path d="M197 7V3m0 34v-4m13-13h4m-34 0h4m23-10 3-3m-25 25 3-3" />
-      </g>
-      <path d="m25 37 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" className="avatar-bg-4" />
-    </svg>
-  );
+  return <LaptopArt className="desk-art" />;
 }
 export function Legend() {
   return (
@@ -395,7 +370,9 @@ export function QuickStatus() {
             key={status}
             variant="outline"
             size="sm"
-            className={entry?.status === status ? `status-${status} border-transparent` : "bg-card"}
+            className={
+              entry?.status === status ? "border-[#F5D36A] bg-[#FFF7D6] text-foreground" : "bg-card"
+            }
             onClick={() =>
               save([dateKey(TODAY)], { status, location: statuses[status].location, message: "" })
             }

@@ -89,7 +89,9 @@ export function AppShell({ children, profile }: { children: ReactNode; profile: 
                 title={collapsed ? item.title : undefined}
               >
                 <Link to={item.path} onClick={() => setMobile(false)}>
-                  <item.icon />
+                  <span className="nav-icon">
+                    <item.icon />
+                  </span>
                   {!collapsed && <span className="text-[13px]">{item.title}</span>}
                 </Link>
               </Button>

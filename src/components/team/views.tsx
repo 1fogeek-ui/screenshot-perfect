@@ -26,12 +26,12 @@ import {
   EditProfileDialog,
   ProfileDialog,
   ScheduleEditor,
-  QuickStatus,
   StatusBadge,
   UpdateButton,
   Legend,
 } from "./shared";
 import { Planning } from "./planning";
+import { CalendarArt, TeamArt } from "@/components/brand/icons";
 import { TeamWeather } from "./vibe";
 import { AddMemberPicker, ConfirmDelete, NewTeamDialog, RemoveMemberButton } from "./org-admin";
 export function PlanningPage() {
@@ -64,15 +64,12 @@ export function MySchedule() {
           <h1>My schedule</h1>
           <p>Your workweek, just the way you planned it.</p>
         </div>
+        <CalendarArt className="ml-auto h-[88px] w-auto max-md:hidden" />
         <Button onClick={() => setOpen(true)}>
           <CalendarDays />
           Plan my days
         </Button>
       </div>
-      <section className="mb-8 border-y py-6">
-        <h2 className="mb-4 text-base font-bold">Today, {format(TODAY, "d MMMM")}</h2>
-        <QuickStatus />
-      </section>
       <section>
         <div className="section-heading">
           <h2>
@@ -358,9 +355,10 @@ export function Teams() {
         })}
       </div>
       {!current && (
-        <p className="py-10 text-center text-sm text-muted-foreground">
-          No teams yet.{canManageTeams ? " Create the first one with “New team”." : ""}
-        </p>
+        <div className="flex flex-col items-center py-10 text-center text-sm text-muted-foreground">
+          <TeamArt className="mb-3 h-28 w-auto" />
+          <p>No teams yet.{canManageTeams ? " Create the first one with “New team”." : ""}</p>
+        </div>
       )}
       {current && (
         <>
@@ -471,9 +469,10 @@ export function Teams() {
               );
             })}
             {!members.length && (
-              <p className="border-b py-8 text-center text-sm text-muted-foreground">
-                This team has no members yet.
-              </p>
+              <div className="flex flex-col items-center border-b py-8 text-center text-sm text-muted-foreground">
+                <TeamArt className="mb-2 h-24 w-auto" />
+                <p>This team has no members yet.</p>
+              </div>
             )}
           </div>
         </>

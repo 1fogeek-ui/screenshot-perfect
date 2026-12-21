@@ -1,49 +1,51 @@
-/** Workly brand colours: soft yellow and deep green. */
-export const BRAND_GREEN = "#03382A";
-export const BRAND_YELLOW = "#FFF08A";
+/** Workly brand colours. */
+export const BRAND_INK = "#1D1D1B";
+export const BRAND_YELLOW = "#FFC531";
 
-/** The Workly logo: a yellow "W" tile followed by "orkly" in regular type, so it reads "Workly". */
+/** The "W" symbol: four rounded strokes in two yellows, with two small rays. */
+export function LogoMark({ size = 36, className }: { size?: number; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 64 58"
+      width={(size * 64) / 58}
+      height={size}
+      role="img"
+      aria-label="Workly"
+      className={className}
+      fill="none"
+      strokeLinecap="round"
+    >
+      <g strokeWidth="13">
+        <path d="M11 17 L21 43" stroke="#FFD25A" />
+        <path d="M21 43 L32 20" stroke="#FFC531" />
+        <path d="M32 20 L43 43" stroke="#FFD25A" />
+        <path d="M43 43 L53 17" stroke="#FFC531" />
+      </g>
+      <g stroke="#FFC531" strokeWidth="3.4">
+        <path d="M51 7 L55 2" />
+        <path d="M58 11 L63 8" />
+      </g>
+    </svg>
+  );
+}
+
+/** The Workly logo: the yellow "W" symbol followed by the name in bold type. */
 export function Logo({ height = 28, className }: { height?: number; className?: string }) {
   return (
     <span
       role="img"
       aria-label="Workly"
       className={`inline-flex items-center ${className ?? ""}`}
-      style={{ gap: height * 0.06 }}
+      style={{ gap: height * 0.12 }}
     >
       <LogoMark size={height} />
       <span
         aria-hidden
         className="brand font-extrabold leading-none"
-        style={{ color: BRAND_GREEN, fontSize: height * 0.86, letterSpacing: "-0.01em" }}
+        style={{ color: BRAND_INK, fontSize: height * 0.95, letterSpacing: "-0.02em" }}
       >
-        orkly
+        Workly
       </span>
     </span>
-  );
-}
-
-/** Square "W" tile, used where the full wordmark does not fit. */
-export function LogoMark({ size = 36, className }: { size?: number; className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      width={size}
-      height={size}
-      role="img"
-      aria-label="Workly"
-      className={className}
-    >
-      <rect width="64" height="64" rx="15" fill={BRAND_YELLOW} />
-      <path
-        d="M10 16 L22 47 L32 27 L42 47 L54 16"
-        fill="none"
-        stroke={BRAND_GREEN}
-        strokeWidth="9"
-        strokeLinecap="butt"
-        strokeLinejoin="miter"
-        strokeMiterlimit="3"
-      />
-    </svg>
   );
 }

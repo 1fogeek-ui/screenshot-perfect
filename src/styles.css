@@ -259,7 +259,7 @@ select {
   font-weight: 500;
   color: var(--muted-foreground);
   border-radius: 6px;
-  padding: 0 13px;
+  padding: 0 8px;
   gap: 12px;
 }
 .nav-item[data-active="true"] {
@@ -277,6 +277,22 @@ select {
 .nav-item svg {
   width: 18px;
   height: 18px;
+}
+.nav-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--muted) 70%, transparent);
+  transition: background 0.15s;
+}
+.nav-item:hover .nav-icon {
+  background: #fff1b8;
+}
+.nav-item[data-active="true"] .nav-icon {
+  background: #ffe27a;
 }
 .page {
   padding: 32px 36px;

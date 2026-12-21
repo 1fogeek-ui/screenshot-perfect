@@ -1,0 +1,195 @@
+import type { Mood } from "@/lib/team/data";
+
+const INK = "#1D1D1B";
+const YELLOW = "#FFC93C";
+const line = {
+  fill: "none",
+  stroke: INK,
+  strokeWidth: 2,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
+/** Soft tinted disc with a small outlined illustration, one per mood. */
+export function MoodIcon({ mood, size = 44 }: { mood: Mood; size?: number }) {
+  const art: Record<Mood, { bg: string; body: React.ReactNode }> = {
+    motivated: {
+      bg: "#FFF3C4",
+      body: (
+        <g {...line}>
+          <path d="M31 9c6 0 8 2 8 8 0 7-8 15-15 17l-9-9c2-7 9-16 16-16z" fill="#fff" />
+          <circle cx="30" cy="18" r="3" />
+          <path d="M15 25l-6 2 5 5M23 33l-2 6-5-5" />
+          <path d="M11 37l-4 4M16 41l-3 3" stroke={YELLOW} />
+        </g>
+      ),
+    },
+    happy: {
+      bg: "#FFF3C4",
+      body: (
+        <g {...line}>
+          <circle cx="24" cy="24" r="13" />
+          <path d="M19 21v1M29 21v1" strokeWidth="3" />
+          <path d="M18 27c2 4 10 4 12 0" />
+        </g>
+      ),
+    },
+    focus: {
+      bg: "#D5F5E8",
+      body: (
+        <g {...line}>
+          <circle cx="23" cy="25" r="13" />
+          <circle cx="23" cy="25" r="7.5" />
+          <circle cx="23" cy="25" r="2.5" fill={INK} />
+          <path d="M24 24l12-12M36 12l.5-5M36 12l5-.5" />
+        </g>
+      ),
+    },
+    calm: {
+      bg: "#E3F4DC",
+      body: (
+        <g {...line}>
+          <path d="M24 9c6 6 7 14 0 23-7-9-6-17 0-23z" fill="#9AD29A" />
+          <path d="M24 32c-8 0-13-5-14-12 8 0 13 4 14 12z" fill="#B9E0B3" />
+          <path d="M24 32c8 0 13-5 14-12-8 0-13 4-14 12z" fill="#B9E0B3" />
+        </g>
+      ),
+    },
+    tired: {
+      bg: "#E0F0FC",
+      body: (
+        <g {...line}>
+          <circle cx="22" cy="27" r="11" />
+          <path d="M16 26q2 2 4 0M24 26q2 2 4 0M20 32q2 1.5 4 0" />
+          <path d="M31 9h5l-5 6h5M38 16h3l-3 4h3" strokeWidth="1.6" />
+        </g>
+      ),
+    },
+    stressed: {
+      bg: "#EFE3F7",
+      body: (
+        <g {...line}>
+          <circle cx="24" cy="28" r="12" fill="#FDE4DC" />
+          <path d="M16 23l5 2M32 23l-5 2M18 29h4M26 29h4M19 36q5-4 10 0" />
+          <path d="M24 5c-2 3-3 4-3 5.5a3 3 0 006 0C27 9 26 8 24 5z" fill="#A9D6F5" />
+        </g>
+      ),
+    },
+    sick: {
+      bg: "#FDE3D8",
+      body: (
+        <g {...line}>
+          <circle cx="22" cy="25" r="12" />
+          <path d="M17 23h3M25 23h3M18 31q4-2.5 8 0" />
+          <rect x="33" y="14" width="5.5" height="19" rx="2.7" fill="#fff" />
+          <circle cx="35.7" cy="36" r="3.2" fill="#F28B82" />
+          <path d="M35.7 18v14" stroke="#F28B82" />
+        </g>
+      ),
+    },
+  };
+  const { bg, body } = art[mood];
+  return (
+    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden>
+      <circle cx="24" cy="24" r="24" fill={bg} />
+      {body}
+    </svg>
+  );
+}
+
+/** Laptop with a check mark and a plant. */
+export function LaptopArt({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 240 145"
+      role="img"
+      aria-label="A laptop with a check mark next to a plant"
+    >
+      <path
+        d="M30 90c-10-30 20-70 70-72 50-2 100 8 110 42 8 28-30 60-90 62-50 2-82-6-90-32z"
+        fill="#FFF6D6"
+      />
+      <g stroke={INK} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+        <rect x="68" y="30" width="104" height="68" rx="6" fill="#fff" />
+        <path d="M56 102h128l6 9H50z" fill="#fff" />
+        <circle cx="120" cy="64" r="17" fill={YELLOW} stroke="none" />
+        <path d="M111 64l7 7 12-14" fill="none" />
+        <path d="M179 118l-3-24h28l-3 24z" fill="#fff" />
+        <path d="M190 94c-13-5-19-17-15-28 13 0 20 11 15 28z" fill="#9AD29A" />
+        <path d="M194 94c2-17 13-26 26-28 2 11-9 26-26 28z" fill="#9AD29A" />
+      </g>
+      <g stroke={YELLOW} strokeWidth="3.5" strokeLinecap="round">
+        <path d="M92 20l-6-9M120 14V4M148 20l6-9" />
+      </g>
+    </svg>
+  );
+}
+
+/** Calendar with a checked day and a clock. */
+export function CalendarArt({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 200 150"
+      role="img"
+      aria-label="A calendar with a checked day and a clock"
+    >
+      <path
+        d="M20 80c-6-34 24-68 70-66 48 2 92 22 90 56-2 34-44 66-94 64-38-2-60-20-66-54z"
+        fill="#FFF6D6"
+      />
+      <g
+        transform="rotate(-6 85 75)"
+        stroke={INK}
+        strokeWidth="3"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      >
+        <rect x="35" y="35" width="104" height="84" rx="6" fill="#fff" />
+        <path d="M55 28v14M87 28v14M119 28v14" fill="none" />
+        <g stroke="none" fill="#E5E5E5">
+          <rect x="47" y="56" width="16" height="13" rx="2" />
+          <rect x="71" y="56" width="16" height="13" rx="2" />
+          <rect x="119" y="56" width="16" height="13" rx="2" />
+          <rect x="47" y="78" width="16" height="13" rx="2" />
+          <rect x="71" y="78" width="16" height="13" rx="2" />
+          <rect x="47" y="100" width="16" height="13" rx="2" />
+        </g>
+        <rect x="95" y="56" width="16" height="13" rx="2" fill={YELLOW} stroke="none" />
+        <path d="M99 63l3 3 6-7" fill="none" strokeWidth="2.2" />
+      </g>
+      <g stroke={INK} strokeWidth="3" strokeLinecap="round">
+        <circle cx="140" cy="108" r="24" fill="#fff" />
+        <path d="M140 93v15h12" fill="none" />
+      </g>
+      <g stroke={YELLOW} strokeWidth="3.5" strokeLinecap="round">
+        <path d="M150 22l5-8M164 30l8-5" />
+      </g>
+    </svg>
+  );
+}
+
+/** A small group of people around a table. */
+export function TeamArt({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 200 130" role="img" aria-label="A group of people">
+      <path
+        d="M20 70c-4-30 24-56 66-56 44 0 88 14 92 46 4 30-34 52-84 54-40 2-70-12-74-44z"
+        fill="#FFF6D6"
+      />
+      <g stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="62" cy="64" r="10" fill="#fff" />
+        <path d="M42 100c0-18 8-26 20-26" fill="none" />
+        <circle cx="138" cy="64" r="10" fill="#fff" />
+        <path d="M158 100c0-18-8-26-20-26" fill="none" />
+        <circle cx="100" cy="48" r="13" fill="#fff" />
+        <path d="M74 100c0-24 11-36 26-36s26 12 26 36z" fill={YELLOW} />
+        <path d="M28 104c40-8 104-8 144 0" fill="none" />
+      </g>
+      <g stroke={YELLOW} strokeWidth="3.5" strokeLinecap="round">
+        <path d="M80 22l-6-8M100 18V8M120 22l6-8" />
+      </g>
+    </svg>
+  );
+}
