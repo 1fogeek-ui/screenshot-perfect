@@ -193,3 +193,55 @@ export function TeamArt({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** Small SVG flags (emoji flags do not render on Windows). */
+export function Flag({ country, size = 14 }: { country: "FR" | "ES" | "NL"; size?: number }) {
+  const h = Math.round(size * 0.7);
+  return (
+    <svg
+      width={size}
+      height={h}
+      viewBox="0 0 30 21"
+      role="img"
+      aria-label={country}
+      className="inline-block shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.12)]"
+    >
+      {country === "FR" && (
+        <>
+          <rect width="10" height="21" fill="#0055A4" />
+          <rect x="10" width="10" height="21" fill="#fff" />
+          <rect x="20" width="10" height="21" fill="#EF4135" />
+        </>
+      )}
+      {country === "ES" && (
+        <>
+          <rect width="30" height="21" fill="#AA151B" />
+          <rect y="5" width="30" height="11" fill="#F1BF00" />
+        </>
+      )}
+      {country === "NL" && (
+        <>
+          <rect width="30" height="7" fill="#AE1C28" />
+          <rect y="7" width="30" height="7" fill="#fff" />
+          <rect y="14" width="30" height="7" fill="#21468B" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+export function HolidayFlags({
+  holidays,
+  size = 12,
+}: {
+  holidays: { country: "FR" | "ES" | "NL" }[];
+  size?: number;
+}) {
+  return (
+    <span className="inline-flex gap-0.5">
+      {holidays.map((h) => (
+        <Flag key={h.country} country={h.country} size={size} />
+      ))}
+    </span>
+  );
+}

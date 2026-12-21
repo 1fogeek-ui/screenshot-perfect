@@ -17,12 +17,24 @@ import {
   Search,
   ArrowRight,
 } from "lucide-react";
+import { HolidayFlags } from "@/components/brand/icons";
+import { holidaysOn, holidayTitle } from "@/lib/team/holidays";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { TODAY, dateKey, entryKey, type Employee } from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
 import { Avatar, Legend, ProfileDialog, ScheduleEditor, statusIcons } from "./shared";
 import { statuses } from "@/lib/team/data";
+function HolidayMark({ day }: { day: Date }) {
+  const list = holidaysOn(day);
+  if (!list.length) return null;
+  return (
+    <span className="mt-0.5 flex justify-center" title={holidayTitle(list)}>
+      <HolidayFlags holidays={list} />
+    </span>
+  );
+}
+
 export function Planning({ preview = false }: { preview?: boolean }) {
   const [anchor, setAnchor] = useState(TODAY);
   const [view, setView] = useState("Week");
@@ -201,7 +213,10 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                   className={`month-day ${isSameDay(day, TODAY) ? "bg-banner" : ""}`}
                   key={dateKey(day)}
                 >
-                  <p className="mb-2 text-xs font-semibold">{format(day, "d")}</p>
+                  <p className="mb-2 flex items-center justify-between text-xs font-semibold">
+                    {format(day, "d")}
+                    <HolidayMark day={day} />
+                  </p>
                   {visible.slice(0, 3).map((e) => {
                     const entry = schedule[entryKey(e.id, day)];
                     return (
@@ -249,6 +264,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                           <span className="ml-1.5 inline-block size-1.5 rounded-full bg-office-ink" />
                         )}
                       </strong>
+                      <HolidayMark day={day} />
                     </th>
                   ))}
                 </tr>

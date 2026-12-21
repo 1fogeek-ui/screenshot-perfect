@@ -105,3 +105,24 @@ describe("Team weather", () => {
     expect(computeVibe({ tired: 1, calm: 2, focus: 1, happy: 1 }, 5).kind).toBe("mixed");
   });
 });
+
+import { easterSunday, holidaysOn } from "./holidays";
+
+describe("public holidays", () => {
+  it("computes Easter", () => {
+    expect(easterSunday(2026).toDateString()).toBe(new Date(2026, 3, 5).toDateString());
+    expect(easterSunday(2025).toDateString()).toBe(new Date(2025, 3, 20).toDateString());
+  });
+  it("lists holidays per country", () => {
+    const countries = (d: Date) =>
+      holidaysOn(d)
+        .map((h) => h.country)
+        .sort();
+    expect(countries(new Date(2026, 6, 14))).toEqual(["FR"]);
+    expect(countries(new Date(2026, 11, 25))).toEqual(["ES", "FR", "NL"]);
+    expect(countries(new Date(2026, 3, 27))).toEqual(["NL"]);
+    expect(countries(new Date(2026, 3, 6))).toEqual(["FR", "NL"]);
+    expect(countries(new Date(2026, 3, 3))).toEqual(["ES"]);
+    expect(countries(new Date(2026, 6, 15))).toEqual([]);
+  });
+});

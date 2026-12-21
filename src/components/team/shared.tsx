@@ -28,7 +28,8 @@ import {
   type Employee,
 } from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
-import { LaptopArt } from "@/components/brand/icons";
+import { LaptopArt, HolidayFlags } from "@/components/brand/icons";
+import { holidaysOn, holidayTitle } from "@/lib/team/holidays";
 export const statusIcons = {
   office: Building2,
   remote: Laptop,
@@ -150,6 +151,10 @@ export function Legend() {
             {statuses[status].label}
           </span>
         ))}
+      <span className="flex items-center gap-1.5">
+        <HolidayFlags holidays={[{ country: "FR" }, { country: "ES" }, { country: "NL" }]} />
+        Public holiday
+      </span>
     </div>
   );
 }
@@ -257,6 +262,13 @@ export function ScheduleEditor({
             </label>
           </div>
         )}
+        {!(initialDays && initialDays.length > 1) &&
+          holidaysOn(new Date(`${start}T12:00:00`)).length > 0 && (
+            <p className="flex items-center gap-2 rounded-lg bg-[#FFF7D6] px-3 py-2 text-xs">
+              <HolidayFlags holidays={holidaysOn(new Date(`${start}T12:00:00`))} size={16} />
+              {holidayTitle(holidaysOn(new Date(`${start}T12:00:00`))).replaceAll("\n", " · ")}
+            </p>
+          )}
         <label>
           <span className="label">Location</span>
           <input
