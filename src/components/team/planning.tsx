@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Flag, HolidayFlags } from "@/components/brand/icons";
 import { countryNames, holidayFor, holidaysOn, holidayTitle } from "@/lib/team/holidays";
+import { MessageSquareText } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { TODAY, dateKey, entryKey, type Employee } from "@/lib/team/data";
@@ -305,9 +306,11 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                             variant="ghost"
                             className={`calendar-status ${entry ? `status-${entry.status}` : holiday ? "holiday-cell" : "text-muted-foreground"}`}
                             title={
-                              holiday
-                                ? `${countryNames[holiday.country]}: ${holiday.name}`
-                                : undefined
+                              entry?.message
+                                ? `${entry.location ? `${entry.location} — ` : ""}${entry.message}`
+                                : holiday
+                                  ? `${countryNames[holiday.country]}: ${holiday.name}`
+                                  : undefined
                             }
                             aria-label={`${employee.name}, ${format(day, "d MMM")}, ${entry ? statuses[entry.status].label : holiday ? `Public holiday: ${holiday.name}` : "Not set"}`}
                             onClick={() => choose(employee, day)}
@@ -318,6 +321,9 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                               {entry ? statuses[entry.status].label : holiday ? holiday.name : "—"}
                             </span>
                             {entry && holiday && <Flag country={holiday.country} size={11} />}
+                            {entry?.message && (
+                              <MessageSquareText className="note-dot" aria-label="Has a note" />
+                            )}
                           </Button>
                         </td>
                       );

@@ -703,3 +703,10 @@ textarea.form-control {
   background: repeating-linear-gradient(135deg, #efefec 0 6px, #f6f6f3 6px 12px);
   color: #6b6b66;
 }
+
+.note-dot {
+  width: 11px !important;
+  height: 11px !important;
+  margin-left: 2px;
+  opacity: 0.7;
+}

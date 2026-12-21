@@ -13,6 +13,7 @@ import {
   Camera,
   Trash2,
   Crown,
+  MessageSquareText,
 } from "lucide-react";
 import { format, addDays } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -373,9 +374,15 @@ export function ProfileDialog({
           </div>
         </div>
         <div className="flex items-center gap-3">
+          <span className="text-xs font-semibold">{format(day, "EEEE d MMMM")}</span>
           {entry && <StatusBadge status={entry.status} />}
-          <span className="text-sm text-muted-foreground">{entry?.message}</span>
         </div>
+        {entry?.message && (
+          <p className="mt-2 flex items-start gap-2 rounded-lg bg-[#FFF7D6] px-3 py-2 text-sm">
+            <MessageSquareText size={16} className="mt-0.5 shrink-0" />
+            {entry.message}
+          </p>
+        )}
         <p className="label mt-2">Upcoming availability</p>
         <div className="flex flex-wrap gap-2">
           {Array.from({ length: 5 }, (_, i) => addDays(day, i + 1)).map((d) => {
