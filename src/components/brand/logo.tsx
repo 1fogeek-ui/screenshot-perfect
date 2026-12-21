@@ -29,14 +29,14 @@ export function LogoMark({ size = 36, className }: { size?: number; className?: 
   );
 }
 
-/** The Workly logo: the yellow "W" symbol followed by the name in bold type. */
+/** The Workly logo: the yellow "W" symbol doubles as the first letter, followed by "orkly" in bold type. */
 export function Logo({ height = 28, className }: { height?: number; className?: string }) {
   return (
     <span
       role="img"
       aria-label="Workly"
       className={`inline-flex items-center ${className ?? ""}`}
-      style={{ gap: height * 0.12 }}
+      style={{ gap: height * 0.04 }}
     >
       <LogoMark size={height} />
       <span
@@ -44,7 +44,7 @@ export function Logo({ height = 28, className }: { height?: number; className?: 
         className="brand font-extrabold leading-none"
         style={{ color: BRAND_INK, fontSize: height * 0.95, letterSpacing: "-0.02em" }}
       >
-        Workly
+        orkly
       </span>
     </span>
   );
