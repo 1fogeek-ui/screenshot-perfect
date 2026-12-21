@@ -697,3 +697,11 @@ textarea.form-control {
     transition: none !important;
   }
 }
+
+/* Public holidays: greyed columns / cells */
+.holiday-column {
+  background: repeating-linear-gradient(135deg, #f1f1ee 0 6px, #f6f6f3 6px 12px) !important;
+}
+.holiday-column .calendar-status {
+  opacity: 0.55;
+}

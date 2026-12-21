@@ -18,19 +18,37 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { HolidayFlags } from "@/components/brand/icons";
-import { holidaysOn, holidayTitle } from "@/lib/team/holidays";
+import { holidaysOn, holidayTitle, type Holiday } from "@/lib/team/holidays";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { TODAY, dateKey, entryKey, type Employee } from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
 import { Avatar, Legend, ProfileDialog, ScheduleEditor, statusIcons } from "./shared";
 import { statuses } from "@/lib/team/data";
-function HolidayMark({ day }: { day: Date }) {
+function dayClass(day: Date) {
+  const classes = [];
+  if (isSameDay(day, TODAY)) classes.push("today-column");
+  if (holidaysOn(day).length) classes.push("holiday-column");
+  return classes.join(" ");
+}
+
+function HolidayMark({ day, compact = false }: { day: Date; compact?: boolean }) {
   const list = holidaysOn(day);
   if (!list.length) return null;
+  // Group countries that share the same holiday name (e.g. Christmas Day).
+  const groups = new Map<string, Holiday[]>();
+  for (const h of list) groups.set(h.name, [...(groups.get(h.name) ?? []), h]);
   return (
-    <span className="mt-0.5 flex justify-center" title={holidayTitle(list)}>
-      <HolidayFlags holidays={list} />
+    <span
+      className="mt-1 flex flex-col items-center gap-0.5 text-[9px] font-normal leading-tight text-muted-foreground"
+      title={holidayTitle(list)}
+    >
+      {[...groups].map(([name, hs]) => (
+        <span key={name} className="flex max-w-full items-center gap-1">
+          <HolidayFlags holidays={hs} size={compact ? 11 : 12} />
+          <span className="truncate">{name}</span>
+        </span>
+      ))}
     </span>
   );
 }
@@ -210,13 +228,11 @@ export function Planning({ preview = false }: { preview?: boolean }) {
               ))}
               {days.map((day) => (
                 <div
-                  className={`month-day ${isSameDay(day, TODAY) ? "bg-banner" : ""}`}
+                  className={`month-day ${holidaysOn(day).length ? "holiday-column" : isSameDay(day, TODAY) ? "bg-banner" : ""}`}
                   key={dateKey(day)}
                 >
-                  <p className="mb-2 flex items-center justify-between text-xs font-semibold">
-                    {format(day, "d")}
-                    <HolidayMark day={day} />
-                  </p>
+                  <p className="mb-1 text-xs font-semibold">{format(day, "d")}</p>
+                  <HolidayMark day={day} compact />
                   {visible.slice(0, 3).map((e) => {
                     const entry = schedule[entryKey(e.id, day)];
                     return (
@@ -256,7 +272,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                     Colleague <span className="ml-1 text-muted-foreground">↓</span>
                   </th>
                   {days.map((day) => (
-                    <th className={isSameDay(day, TODAY) ? "today-column" : ""} key={dateKey(day)}>
+                    <th className={dayClass(day)} key={dateKey(day)}>
                       {format(day, "EEE")}
                       <strong>
                         {format(day, "d")}
@@ -296,10 +312,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                       const entry = schedule[entryKey(employee.id, day)];
                       const Icon = entry ? statusIcons[entry.status] : null;
                       return (
-                        <td
-                          className={isSameDay(day, TODAY) ? "today-column" : ""}
-                          key={dateKey(day)}
-                        >
+                        <td className={dayClass(day)} key={dateKey(day)}>
                           <Button
                             variant="ghost"
                             className={`calendar-status ${entry ? `status-${entry.status}` : "text-muted-foreground"}`}
