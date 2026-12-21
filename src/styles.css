@@ -698,10 +698,8 @@ textarea.form-control {
   }
 }
 
-/* Public holidays: greyed columns / cells */
-.holiday-column {
-  background: repeating-linear-gradient(135deg, #f1f1ee 0 6px, #f6f6f3 6px 12px) !important;
-}
-.holiday-column .calendar-status {
-  opacity: 0.55;
+/* Public holidays: shown per person, according to their country */
+.holiday-cell {
+  background: repeating-linear-gradient(135deg, #efefec 0 6px, #f6f6f3 6px 12px);
+  color: #6b6b66;
 }

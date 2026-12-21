@@ -26,6 +26,7 @@ interface ProfileRow {
   avatar_url: string | null;
   job_title: string | null;
   team_id: string | null;
+  country?: string | null;
   status: "pending" | "approved" | "rejected";
 }
 interface TeamRow {
@@ -33,6 +34,8 @@ interface TeamRow {
   name: string;
   manager_id: string | null;
 }
+
+import { isCountry, type Country } from "./holidays";
 
 const DEFAULT_TITLE = "Team member";
 
@@ -56,6 +59,7 @@ export function toDirectory(profiles: ProfileRow[], teams: TeamRow[]): Directory
       email: p.email,
       company: companyFromEmail(p.email),
       photo: p.avatar_url,
+      country: isCountry(p.country) ? p.country : null,
     };
   });
   const mapped: Team[] = teams.map((t) => ({ id: t.id, name: t.name, managerId: t.manager_id }));
@@ -159,12 +163,13 @@ export async function setManagerRemote(directory: Directory, team: string, id: s
 }
 export async function updateProfileRemote(
   id: string,
-  patch: { name?: string; role?: string; photo?: string | null },
+  patch: { name?: string; role?: string; photo?: string | null; country?: Country | null },
 ) {
   const row: Record<string, unknown> = {};
   if (patch.name?.trim()) row["full_name"] = patch.name.trim();
   if (patch.role?.trim()) row["job_title"] = patch.role.trim();
   if (patch.photo !== undefined) row["avatar_url"] = patch.photo;
+  if (patch.country !== undefined) row["country"] = patch.country;
   if (!Object.keys(row).length) return;
   fail(
     (

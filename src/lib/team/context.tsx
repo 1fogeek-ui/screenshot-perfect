@@ -42,6 +42,7 @@ function placeholderFor(profile: CurrentProfile): Employee {
     email: profile.email,
     company: "",
     photo: profile.avatarUrl,
+    country: null,
   };
 }
 

@@ -22,6 +22,7 @@ const person = (id: string, name: string, team: string): Employee => ({
   email: "",
   company: "",
   photo: null,
+  country: null,
 });
 
 describe("Planning", () => {

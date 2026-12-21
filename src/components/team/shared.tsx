@@ -28,8 +28,8 @@ import {
   type Employee,
 } from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
-import { LaptopArt, HolidayFlags } from "@/components/brand/icons";
-import { holidaysOn, holidayTitle } from "@/lib/team/holidays";
+import { LaptopArt, HolidayFlags, Flag } from "@/components/brand/icons";
+import { countries, countryNames, holidayFor, type Country } from "@/lib/team/holidays";
 export const statusIcons = {
   office: Building2,
   remote: Laptop,
@@ -263,12 +263,17 @@ export function ScheduleEditor({
           </div>
         )}
         {!(initialDays && initialDays.length > 1) &&
-          holidaysOn(new Date(`${start}T12:00:00`)).length > 0 && (
-            <p className="flex items-center gap-2 rounded-lg bg-[#FFF7D6] px-3 py-2 text-xs">
-              <HolidayFlags holidays={holidaysOn(new Date(`${start}T12:00:00`))} size={16} />
-              {holidayTitle(holidaysOn(new Date(`${start}T12:00:00`))).replaceAll("\n", " · ")}
-            </p>
-          )}
+          (() => {
+            const h = holidayFor(me.country, new Date(`${start}T12:00:00`));
+            return (
+              h && (
+                <p className="flex items-center gap-2 rounded-lg bg-[#FFF7D6] px-3 py-2 text-xs">
+                  <Flag country={h.country} size={16} />
+                  Public holiday in {countryNames[h.country]}: {h.name}
+                </p>
+              )
+            );
+          })()}
         <label>
           <span className="label">Location</span>
           <input
@@ -475,6 +480,7 @@ export function EditProfileDialog({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState(me.name);
   const [role, setRole] = useState(me.role);
   const [photo, setPhoto] = useState<string | null>(me.photo);
+  const [country, setCountry] = useState<Country | "">(me.country ?? "");
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const preview = { ...me, name: name || me.name, photo };
@@ -563,6 +569,24 @@ export function EditProfileDialog({ onClose }: { onClose: () => void }) {
               onChange={(e) => setRole(e.target.value)}
             />
           </label>
+          <label className="col-span-2 max-sm:col-span-1">
+            <span className="label">Country (for public holidays)</span>
+            <div className="flex items-center gap-2">
+              {country && <Flag country={country} size={20} />}
+              <select
+                className="form-control w-full"
+                value={country}
+                onChange={(e) => setCountry(e.target.value as Country | "")}
+              >
+                <option value="">Other / none</option>
+                {countries.map((c) => (
+                  <option key={c} value={c}>
+                    {countryNames[c]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </label>
           <div>
             <p className="label">Email</p>
             <p className="text-sm">{me.email || "—"}</p>
@@ -583,7 +607,7 @@ export function EditProfileDialog({ onClose }: { onClose: () => void }) {
           <Button
             disabled={!name.trim() || !role.trim()}
             onClick={() => {
-              updateMyProfile({ name, role, photo });
+              updateMyProfile({ name, role, photo, country: country || null });
               onClose();
             }}
           >

@@ -1,3 +1,4 @@
+import type { Country } from "./holidays";
 import { format, startOfDay } from "date-fns";
 
 /** Today, in the visitor's own time zone. */
@@ -29,6 +30,8 @@ export interface Employee {
   company: string;
   /** Uploaded or Google photo (URL or data URL). When null, the illustrated avatar is shown. */
   photo: string | null;
+  /** Country whose public holidays apply to this person (null = none shown). */
+  country: Country | null;
 }
 export interface ScheduleEntry {
   status: Status;
@@ -83,6 +86,7 @@ export interface ProfilePatch {
   name?: string;
   role?: string;
   photo?: string | null;
+  country?: Country | null;
 }
 const PERSONAL_DOMAINS = ["gmail", "googlemail", "outlook", "hotmail", "yahoo", "icloud", "live"];
 /** "ada@shine.co" -> "Shine"; personal mailboxes have no company. */

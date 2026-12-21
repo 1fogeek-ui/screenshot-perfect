@@ -96,3 +96,12 @@ export function holidaysOn(day: Date): Holiday[] {
 export function holidayTitle(list: Holiday[]): string {
   return list.map((h) => `${countryNames[h.country]}: ${h.name}`).join("\n");
 }
+
+export const countries: Country[] = ["FR", "ES", "NL"];
+export function isCountry(value: unknown): value is Country {
+  return value === "FR" || value === "ES" || value === "NL";
+}
+/** Public holidays that apply to someone living in `country`. */
+export function holidayFor(country: Country | null, day: Date): Holiday | undefined {
+  return country ? holidaysOn(day).find((h) => h.country === country) : undefined;
+}

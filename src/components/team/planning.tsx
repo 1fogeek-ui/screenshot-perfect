@@ -17,8 +17,8 @@ import {
   Search,
   ArrowRight,
 } from "lucide-react";
-import { HolidayFlags } from "@/components/brand/icons";
-import { holidaysOn, holidayTitle, type Holiday } from "@/lib/team/holidays";
+import { Flag, HolidayFlags } from "@/components/brand/icons";
+import { countryNames, holidayFor, holidaysOn, holidayTitle } from "@/lib/team/holidays";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { TODAY, dateKey, entryKey, type Employee } from "@/lib/team/data";
@@ -26,29 +26,17 @@ import { useTeam } from "@/lib/team/context";
 import { Avatar, Legend, ProfileDialog, ScheduleEditor, statusIcons } from "./shared";
 import { statuses } from "@/lib/team/data";
 function dayClass(day: Date) {
-  const classes = [];
-  if (isSameDay(day, TODAY)) classes.push("today-column");
-  if (holidaysOn(day).length) classes.push("holiday-column");
-  return classes.join(" ");
+  return isSameDay(day, TODAY) ? "today-column" : "";
 }
 
-function HolidayMark({ day, compact = false }: { day: Date; compact?: boolean }) {
-  const list = holidaysOn(day);
+/** Flags of the countries (among the people shown) that have a public holiday that day. */
+function HolidayMark({ day, people }: { day: Date; people: Employee[] }) {
+  const present = new Set(people.map((p) => p.country));
+  const list = holidaysOn(day).filter((h) => present.has(h.country));
   if (!list.length) return null;
-  // Group countries that share the same holiday name (e.g. Christmas Day).
-  const groups = new Map<string, Holiday[]>();
-  for (const h of list) groups.set(h.name, [...(groups.get(h.name) ?? []), h]);
   return (
-    <span
-      className="mt-1 flex flex-col items-center gap-0.5 text-[9px] font-normal leading-tight text-muted-foreground"
-      title={holidayTitle(list)}
-    >
-      {[...groups].map(([name, hs]) => (
-        <span key={name} className="flex max-w-full items-center gap-1">
-          <HolidayFlags holidays={hs} size={compact ? 11 : 12} />
-          <span className="truncate">{name}</span>
-        </span>
-      ))}
+    <span className="mt-0.5 flex items-center justify-center gap-0.5" title={holidayTitle(list)}>
+      <HolidayFlags holidays={list} size={11} />
     </span>
   );
 }
@@ -228,11 +216,11 @@ export function Planning({ preview = false }: { preview?: boolean }) {
               ))}
               {days.map((day) => (
                 <div
-                  className={`month-day ${holidaysOn(day).length ? "holiday-column" : isSameDay(day, TODAY) ? "bg-banner" : ""}`}
+                  className={`month-day ${isSameDay(day, TODAY) ? "bg-banner" : ""}`}
                   key={dateKey(day)}
                 >
                   <p className="mb-1 text-xs font-semibold">{format(day, "d")}</p>
-                  <HolidayMark day={day} compact />
+                  <HolidayMark day={day} people={visible} />
                   {visible.slice(0, 3).map((e) => {
                     const entry = schedule[entryKey(e.id, day)];
                     return (
@@ -280,7 +268,6 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                           <span className="ml-1.5 inline-block size-1.5 rounded-full bg-office-ink" />
                         )}
                       </strong>
-                      <HolidayMark day={day} />
                     </th>
                   ))}
                 </tr>
@@ -311,16 +298,26 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                     {days.map((day) => {
                       const entry = schedule[entryKey(employee.id, day)];
                       const Icon = entry ? statusIcons[entry.status] : null;
+                      const holiday = holidayFor(employee.country, day);
                       return (
                         <td className={dayClass(day)} key={dateKey(day)}>
                           <Button
                             variant="ghost"
-                            className={`calendar-status ${entry ? `status-${entry.status}` : "text-muted-foreground"}`}
-                            aria-label={`${employee.name}, ${format(day, "d MMM")}, ${entry ? statuses[entry.status].label : "Not set"}`}
+                            className={`calendar-status ${entry ? `status-${entry.status}` : holiday ? "holiday-cell" : "text-muted-foreground"}`}
+                            title={
+                              holiday
+                                ? `${countryNames[holiday.country]}: ${holiday.name}`
+                                : undefined
+                            }
+                            aria-label={`${employee.name}, ${format(day, "d MMM")}, ${entry ? statuses[entry.status].label : holiday ? `Public holiday: ${holiday.name}` : "Not set"}`}
                             onClick={() => choose(employee, day)}
                           >
                             {Icon && <Icon />}
-                            <span>{entry ? statuses[entry.status].label : "—"}</span>
+                            {!entry && holiday && <Flag country={holiday.country} size={14} />}
+                            <span>
+                              {entry ? statuses[entry.status].label : holiday ? holiday.name : "—"}
+                            </span>
+                            {entry && holiday && <Flag country={holiday.country} size={11} />}
                           </Button>
                         </td>
                       );
