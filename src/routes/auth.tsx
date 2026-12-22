@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/logo";
 import { supabase } from "@/lib/supabase";
@@ -47,6 +48,84 @@ function GoogleLogo() {
   );
 }
 
+const GOOGLE_CLIENT_ID = import.meta.env["VITE_GOOGLE_CLIENT_ID"] as string | undefined;
+
+interface GoogleIdentity {
+  accounts: {
+    id: {
+      initialize: (config: Record<string, unknown>) => void;
+      renderButton: (el: HTMLElement, options: Record<string, unknown>) => void;
+    };
+  };
+}
+
+function loadGoogleScript(): Promise<GoogleIdentity> {
+  const w = window as unknown as { google?: GoogleIdentity };
+  if (w.google?.accounts) return Promise.resolve(w.google);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.onload = () => (w.google ? resolve(w.google) : reject(new Error("no google")));
+    script.onerror = () => reject(new Error("script"));
+    document.head.appendChild(script);
+  });
+}
+
+async function sha256Hex(value: string) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Google's own button, in a popup: the consent screen then says "Workly" instead of showing the
+ * Supabase project address (which only appears with the redirect flow).
+ */
+function GoogleButton({ onError }: { onError: (message: string) => void }) {
+  const holder = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  useEffect(() => {
+    let cancelled = false;
+    const raw = crypto.randomUUID();
+    void (async () => {
+      try {
+        const [google, hashed] = await Promise.all([loadGoogleScript(), sha256Hex(raw)]);
+        if (cancelled || !holder.current) return;
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          nonce: hashed,
+          use_fedcm_for_prompt: true,
+          callback: async (response: { credential: string }) => {
+            const { error } = await supabase.auth.signInWithIdToken({
+              provider: "google",
+              token: response.credential,
+              nonce: raw,
+            });
+            if (error) onError("La connexion avec Google n’a pas abouti. Veuillez réessayer.");
+            else void navigate({ to: "/dashboard" });
+          },
+        });
+        google.accounts.id.renderButton(holder.current, {
+          type: "standard",
+          theme: "outline",
+          size: "large",
+          text: "continue_with",
+          shape: "rectangular",
+          locale: "fr",
+          width: 280,
+        });
+      } catch {
+        onError("Google n’a pas pu être chargé. Vérifiez votre connexion.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate, onError]);
+  return <div ref={holder} className="mt-7 flex min-h-11 justify-center" />;
+}
+
 function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,15 +155,19 @@ function AuthPage() {
           Connectez-vous avec votre compte Google. Les nouveaux comptes sont approuvés par un
           administrateur.
         </p>
-        <button
-          type="button"
-          onClick={signIn}
-          disabled={busy}
-          className="mt-7 flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] disabled:opacity-60"
-        >
-          <GoogleLogo />
-          Continuer avec Google
-        </button>
+        {GOOGLE_CLIENT_ID ? (
+          <GoogleButton onError={setError} />
+        ) : (
+          <button
+            type="button"
+            onClick={signIn}
+            disabled={busy}
+            className="mt-7 flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] disabled:opacity-60"
+          >
+            <GoogleLogo />
+            Continuer avec Google
+          </button>
+        )}
         {error && <p className="mt-4 text-xs text-absence-ink">{error}</p>}
       </div>
     </main>
