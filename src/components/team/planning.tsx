@@ -338,9 +338,14 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                               <span className="ml-1 text-[9px] text-muted-foreground">(you)</span>
                             )}
                           </span>
-                          <span className="mt-0.5 block text-[9px] font-normal text-muted-foreground">
-                            {employee.team}
+                          <span className="mt-0.5 block text-[10px] font-normal text-foreground/80">
+                            {employee.role}
                           </span>
+                          {employee.team && (
+                            <span className="block text-[9px] font-normal text-muted-foreground">
+                              {employee.team}
+                            </span>
+                          )}
                         </span>
                       </Button>
                     </td>
