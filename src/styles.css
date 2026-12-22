@@ -365,14 +365,14 @@ select {
   flex-shrink: 0;
 }
 .summary-card {
-  padding: 17px 18px 15px;
+  padding: 12px 14px 10px;
   position: relative;
-  min-height: 127px;
+  min-height: 88px;
   border: 1px solid color-mix(in oklch, currentColor 10%, transparent);
   border-radius: 8px;
 }
 .summary-card .count {
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 700;
   color: var(--foreground);
   line-height: 1.2;
@@ -665,11 +665,11 @@ textarea.form-control {
   }
   .summary-card:last-child {
     grid-column: span 2;
-    min-height: 100px;
+    min-height: 76px;
   }
   .summary-card {
-    min-height: 118px;
-    padding: 14px;
+    min-height: 84px;
+    padding: 10px 12px;
   }
   .desk-art {
     display: none;

@@ -106,12 +106,12 @@ export function Dashboard() {
               className={`summary-card status-${category.status} block h-auto w-full whitespace-normal text-left ${filter === category.status ? "ring-1 ring-foreground" : ""}`}
               onClick={() => setFilter(filter === category.status ? null : category.status)}
             >
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-1.5 flex items-center justify-between">
                 <span className="text-[11px] font-medium text-foreground">{category.label}</span>
                 <Icon size={28} />
               </div>
               <div className="count">{count.toString().padStart(2, "0")}</div>
-              <p className="mt-1.5 text-[9px] font-normal text-muted-foreground">
+              <p className="mt-0.5 text-[9px] font-normal text-muted-foreground">
                 {category.caption}
               </p>
             </Button>
