@@ -47,7 +47,7 @@ export const statusIcons = {
   unavailable: UnavailableGlyph,
 };
 const tileColors: Record<Status, string> = {
-  office: "#FFF7DC",
+  office: "#FFFFFF",
   remote: "#F0EBFC",
   holiday: "#FFEBD2",
   absence: "#FDEBE5",
@@ -60,7 +60,10 @@ export function StatusTile({ status }: { status: Status }) {
   return (
     <span
       className="grid size-8 shrink-0 place-items-center rounded-lg"
-      style={{ background: tileColors[status] }}
+      style={{
+        background: tileColors[status],
+        boxShadow: status === "office" ? "inset 0 0 0 1px #F1E3B8" : undefined,
+      }}
     >
       <Icon size={20} />
     </span>

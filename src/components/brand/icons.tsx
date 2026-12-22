@@ -269,29 +269,29 @@ const glyph = (size: GlyphProps["size"], className?: string) => ({
 export function OfficeGlyph({ size, className }: GlyphProps) {
   return (
     <svg {...glyph(size, className)}>
-      <circle cx="15.5" cy="8.5" r="7.5" fill="#FBEBD3" />
-      <rect x="4" y="3.5" width="9.5" height="17.5" rx="1.4" fill="#F5A623" />
-      <g fill="#FDEBC0">
+      <circle cx="15.5" cy="8.5" r="7.5" fill="#fff" fillOpacity=".85" />
+      <rect x="4" y="3.5" width="9.5" height="17.5" rx="1.4" fill="#B45309" />
+      <g fill="#FFF3D6">
         <rect x="5.8" y="6.2" width="1.9" height="1.9" rx=".4" />
         <rect x="5.8" y="9.6" width="1.9" height="1.9" rx=".4" />
         <rect x="5.8" y="13" width="1.9" height="1.9" rx=".4" />
       </g>
-      <rect x="7.6" y="7.6" width="7.2" height="13.4" rx="1.2" fill="#FBCB5C" />
-      <g fill="#F28C28">
+      <rect x="7.6" y="7.6" width="7.2" height="13.4" rx="1.2" fill="#D97706" />
+      <g fill="#9A3412">
         <rect x="9" y="10" width="1.8" height="1.9" rx=".4" />
         <rect x="11.8" y="10" width="1.8" height="1.9" rx=".4" />
         <rect x="9" y="13" width="1.8" height="1.9" rx=".4" />
         <rect x="11.8" y="13" width="1.8" height="1.9" rx=".4" />
         <rect x="9.6" y="16.6" width="3.2" height="4.4" rx=".6" />
       </g>
-      <rect x="14.6" y="10.6" width="5.6" height="10.4" rx="1.1" fill="#F29A2E" />
-      <g fill="#FBCB5C">
+      <rect x="14.6" y="10.6" width="5.6" height="10.4" rx="1.1" fill="#7C2D12" />
+      <g fill="#D97706">
         <rect x="16.6" y="12.6" width="1.7" height="1.7" rx=".4" />
         <rect x="16.6" y="15.4" width="1.7" height="1.7" rx=".4" />
         <rect x="16.6" y="18.2" width="1.7" height="1.7" rx=".4" />
       </g>
-      <ellipse cx="3.6" cy="16.6" rx="2.5" ry="3.3" fill="#F9C85A" />
-      <rect x="3.1" y="17" width="1" height="4" rx=".5" fill="#F28C28" />
+      <ellipse cx="3.6" cy="16.6" rx="2.5" ry="3.3" fill="#D97706" />
+      <rect x="3.1" y="17" width="1" height="4" rx=".5" fill="#9A3412" />
     </svg>
   );
 }
