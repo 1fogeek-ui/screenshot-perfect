@@ -15,7 +15,7 @@ import {
   Crown,
   MessageSquareText,
 } from "lucide-react";
-import { format, addDays } from "date-fns";
+import { format, addDays, startOfWeek } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
@@ -185,8 +185,15 @@ export function ScheduleEditor({
       result.push(dateKey(day));
     return result;
   };
-  function submit(remove = false) {
-    const selected = days();
+  /** Monday–Friday of the week containing the start date, skipping my public holidays. */
+  const weekDays = () => {
+    const monday = startOfWeek(new Date(`${start}T12:00:00`), { weekStartsOn: 1 });
+    return Array.from({ length: 5 }, (_, i) => addDays(monday, i))
+      .filter((d) => !holidayFor(me.country, d))
+      .map(dateKey);
+  };
+  function submit(remove = false, wholeWeek = false) {
+    const selected = wholeWeek ? weekDays() : days();
     if (!selected.length) {
       setError("Please choose an end date on or after the start date.");
       return;
@@ -297,6 +304,16 @@ export function ScheduleEditor({
           />
         </label>
         {error && <p className="text-sm text-destructive">{error}</p>}
+        {!(initialDays && initialDays.length > 1) && (
+          <Button
+            variant="outline"
+            className="w-full justify-center border-dashed"
+            onClick={() => submit(false, true)}
+          >
+            <CalendarDays />
+            Apply to the whole week (Mon–Fri)
+          </Button>
+        )}
         <div className="flex justify-between gap-3">
           <Button variant="ghost" onClick={() => submit(true)}>
             Remove status
