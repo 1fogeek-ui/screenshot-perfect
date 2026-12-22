@@ -41,13 +41,13 @@ export function MoodPicker() {
             type="button"
             aria-pressed={myMood === key}
             onClick={() => setMyMood(key)}
-            className={`flex w-[92px] flex-col items-center gap-1 rounded-2xl border px-1 pb-2.5 pt-2 text-[11px] shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
+            className={`flex w-[80px] flex-col items-center gap-1 rounded-2xl border px-1 pb-2.5 pt-2 text-[11px] shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
               myMood === key
                 ? "border-[#F5D36A] bg-white font-semibold ring-2 ring-[#FFE9A0]"
                 : "bg-white"
             }`}
           >
-            <MoodIcon mood={key} size={64} />
+            <MoodIcon mood={key} size={48} />
             {moods[key].label}
           </button>
         ))}

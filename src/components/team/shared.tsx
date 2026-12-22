@@ -59,12 +59,12 @@ export function StatusTile({ status }: { status: Status }) {
   const Icon = statusIcons[status];
   return (
     <span
-      className="grid size-11 shrink-0 place-items-center rounded-xl"
+      className="grid size-10 shrink-0 place-items-center rounded-xl"
       style={{
         background: tileColors[status],
       }}
     >
-      <Icon size={34} />
+      <Icon size={28} />
     </span>
   );
 }
@@ -74,7 +74,7 @@ export function StatusBadge({ status, small = false }: { status: Status; small?:
     <span
       className={`status-${status} inline-flex items-center gap-1.5 rounded-md px-2 py-1 ${small ? "text-[10px]" : "text-xs"}`}
     >
-      <Icon size={small ? 20 : 26} />
+      <Icon size={small ? 16 : 22} />
       {statuses[status].label}
     </span>
   );
@@ -462,7 +462,7 @@ export function QuickStatus() {
               save([dateKey(TODAY)], { status, location: statuses[status].location, message: "" })
             }
           >
-            <Icon size={26} />
+            <Icon size={22} />
             {status === "office"
               ? "At the office"
               : status === "remote"
