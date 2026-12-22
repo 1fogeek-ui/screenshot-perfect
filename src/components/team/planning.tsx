@@ -18,7 +18,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Flag, HolidayFlags } from "@/components/brand/icons";
-import { countryNames, holidayFor, holidaysOn } from "@/lib/team/holidays";
+import { countries, countryNames, holidayFor, holidaysOn } from "@/lib/team/holidays";
 import { Info, MessageSquareText } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Link } from "@tanstack/react-router";
@@ -27,8 +27,20 @@ import { TODAY, dateKey, entryKey, type Employee } from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
 import { Avatar, Legend, ProfileDialog, ScheduleEditor, statusIcons } from "./shared";
 import { statuses } from "@/lib/team/data";
-function dayClass(day: Date) {
-  return isSameDay(day, TODAY) ? "today-column" : "";
+/** True when nobody works: every country has the holiday, or every person shown is off. */
+function isCommonHoliday(day: Date, people: Employee[]) {
+  const list = holidaysOn(day);
+  if (!list.length) return false;
+  if (countries.every((c) => list.some((h) => h.country === c))) return true;
+  return people.length > 0 && people.every((p) => holidayFor(p.country, day));
+}
+function dayClass(day: Date, people: Employee[]) {
+  return [
+    isSameDay(day, TODAY) ? "today-column" : "",
+    isCommonHoliday(day, people) ? "holiday-column" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** Flags plus an info button; clicking it lists each public holiday of that day. */
@@ -249,7 +261,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
               ))}
               {days.map((day) => (
                 <div
-                  className={`month-day ${isSameDay(day, TODAY) ? "bg-banner" : ""}`}
+                  className={`month-day ${isCommonHoliday(day, visible) ? "holiday-column" : isSameDay(day, TODAY) ? "bg-banner" : ""}`}
                   key={dateKey(day)}
                 >
                   <p className="mb-1 text-xs font-semibold">{format(day, "d")}</p>
@@ -293,7 +305,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                     Colleague <span className="ml-1 text-muted-foreground">↓</span>
                   </th>
                   {days.map((day) => (
-                    <th className={dayClass(day)} key={dateKey(day)}>
+                    <th className={dayClass(day, visible)} key={dateKey(day)}>
                       {format(day, "EEE")}
                       <strong>
                         {format(day, "d")}
@@ -334,7 +346,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                       const Icon = entry ? statusIcons[entry.status] : null;
                       const holiday = holidayFor(employee.country, day);
                       return (
-                        <td className={dayClass(day)} key={dateKey(day)}>
+                        <td className={dayClass(day, visible)} key={dateKey(day)}>
                           <Button
                             variant="ghost"
                             className={`calendar-status ${entry ? `status-${entry.status}` : holiday ? "holiday-cell" : "text-muted-foreground"}`}

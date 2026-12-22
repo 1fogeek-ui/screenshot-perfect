@@ -710,3 +710,11 @@ textarea.form-control {
   margin-left: 2px;
   opacity: 0.7;
 }
+
+/* A day when nobody works (public holiday for everyone) */
+.holiday-column {
+  background: repeating-linear-gradient(135deg, #efefec 0 6px, #f6f6f3 6px 12px) !important;
+}
+.holiday-column .calendar-status {
+  opacity: 0.6;
+}
