@@ -42,8 +42,16 @@ function HolidayMark({ day, people }: { day: Date; people: Employee[] }) {
   );
 }
 
+const isWorkingDay = (d: Date) => d.getDay() !== 0 && d.getDay() !== 6;
+/** Next (or previous) Monday–Friday day, skipping weekends. */
+function stepWorkingDay(from: Date, direction: number) {
+  let d = addDays(from, direction);
+  while (!isWorkingDay(d)) d = addDays(d, direction);
+  return d;
+}
+
 export function Planning({ preview = false }: { preview?: boolean }) {
-  const [anchor, setAnchor] = useState(TODAY);
+  const [anchor, setAnchor] = useState(isWorkingDay(TODAY) ? TODAY : stepWorkingDay(TODAY, 1));
   const [view, setView] = useState("Week");
   const [team, setTeam] = useState("all");
   const [search, setSearch] = useState("");
@@ -56,10 +64,10 @@ export function Planning({ preview = false }: { preview?: boolean }) {
     view === "Day"
       ? [anchor]
       : view === "Month"
-        ? eachDayOfInterval({ start: startOfMonth(anchor), end: endOfMonth(anchor) })
-        : Array.from({ length: preview ? 5 : 7 }, (_, i) =>
-            addDays(startOfWeek(anchor, { weekStartsOn: 1 }), i),
-          );
+        ? eachDayOfInterval({ start: startOfMonth(anchor), end: endOfMonth(anchor) }).filter(
+            isWorkingDay,
+          )
+        : Array.from({ length: 5 }, (_, i) => addDays(startOfWeek(anchor, { weekStartsOn: 1 }), i));
   const filtered = employees.filter(
     (e) =>
       (team === "all" || e.team === team) &&
@@ -73,7 +81,9 @@ export function Planning({ preview = false }: { preview?: boolean }) {
     setAnchor(
       view === "Month"
         ? addMonths(anchor, direction)
-        : addDays(anchor, direction * (view === "Day" ? 1 : 7)),
+        : view === "Day"
+          ? stepWorkingDay(anchor, direction)
+          : addDays(anchor, direction * 7),
     );
   }
   function choose(employee: Employee, day: Date) {
@@ -204,7 +214,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
         <div className="calendar-scroll">
           {view === "Month" ? (
             <div className="month-grid">
-              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+              {["Mon", "Tue", "Wed", "Thu", "Fri"].map((d) => (
                 <div
                   className="border-b bg-background p-3 text-center text-xs text-muted-foreground"
                   key={d}
@@ -212,7 +222,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                   {d}
                 </div>
               ))}
-              {Array.from({ length: (firstDay.getDay() + 6) % 7 }, (_, i) => (
+              {Array.from({ length: Math.min((firstDay.getDay() + 6) % 7, 4) }, (_, i) => (
                 <div className="month-day bg-background" key={`empty-${i}`} />
               ))}
               {days.map((day) => (

@@ -1,5 +1,5 @@
 import type { Country } from "./holidays";
-import { format, startOfDay } from "date-fns";
+import { addDays, format, startOfDay } from "date-fns";
 
 /** Today, in the visitor's own time zone. */
 export const TODAY = startOfDay(new Date());
@@ -199,4 +199,15 @@ export function computeVibe(counts: MoodCounts, members: number): Vibe {
     emoji: "⛅",
     tip: "A bit of everything. Keep things light and flexible.",
   };
+}
+
+/** The next `count` Monday–Friday days, starting at `from` (included when it is a working day). */
+export function workingDaysFrom(from: Date, count: number, skipFirst = false): Date[] {
+  const result: Date[] = [];
+  let day = skipFirst ? addDays(from, 1) : from;
+  while (result.length < count) {
+    if (day.getDay() !== 0 && day.getDay() !== 6) result.push(day);
+    day = addDays(day, 1);
+  }
+  return result;
 }

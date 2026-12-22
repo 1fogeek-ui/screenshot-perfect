@@ -25,6 +25,7 @@ import {
   dateKey,
   entryKey,
   isManager,
+  workingDaysFrom,
   managerOf,
   type Status,
   type Employee,
@@ -403,7 +404,7 @@ export function ProfileDialog({
         )}
         <p className="label mt-2">Upcoming availability</p>
         <div className="flex flex-wrap gap-2">
-          {Array.from({ length: 5 }, (_, i) => addDays(day, i + 1)).map((d) => {
+          {workingDaysFrom(day, 5, true).map((d) => {
             const future = schedule[entryKey(employee.id, d)];
             return (
               <div key={dateKey(d)} className="rounded-md border p-2 text-center">

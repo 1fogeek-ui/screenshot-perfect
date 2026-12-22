@@ -19,7 +19,15 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TODAY, dateKey, entryKey, isManager, statuses, type Employee } from "@/lib/team/data";
+import {
+  TODAY,
+  dateKey,
+  entryKey,
+  isManager,
+  statuses,
+  workingDaysFrom,
+  type Employee,
+} from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
 import {
   Avatar,
@@ -53,7 +61,7 @@ export function MySchedule() {
   const [anchor, setAnchor] = useState(TODAY);
   const [selected, setSelected] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
-  const days = Array.from({ length: 7 }, (_, i) =>
+  const days = Array.from({ length: 5 }, (_, i) =>
     addDays(startOfWeek(anchor, { weekStartsOn: 1 }), i),
   );
   const firstDay = days[0] ?? anchor;
@@ -146,7 +154,7 @@ export function MySchedule() {
           <Legend />
         </div>
         <div className="border-t">
-          {Array.from({ length: 10 }, (_, i) => addDays(TODAY, i)).map((day) => {
+          {workingDaysFrom(TODAY, 10).map((day) => {
             const entry = schedule[entryKey(me.id, day)];
             return (
               <div
@@ -450,7 +458,7 @@ export function Teams() {
                   <div className="flex flex-wrap items-center gap-5">
                     {entry && <StatusBadge status={entry.status} />}
                     <div className="flex gap-2">
-                      {Array.from({ length: 5 }, (_, i) => addDays(TODAY, i)).map((day) => {
+                      {workingDaysFrom(TODAY, 5).map((day) => {
                         const status = schedule[entryKey(e.id, day)]?.status;
                         return (
                           <span

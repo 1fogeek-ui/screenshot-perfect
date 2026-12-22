@@ -561,8 +561,8 @@ textarea.form-control {
 }
 .month-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  min-width: 650px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-width: 560px;
 }
 .month-day {
   min-height: 112px;

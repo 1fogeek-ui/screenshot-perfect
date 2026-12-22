@@ -127,3 +127,13 @@ describe("public holidays", () => {
     expect(countries(new Date(2026, 6, 15))).toEqual([]);
   });
 });
+
+import { workingDaysFrom } from "./data";
+
+describe("working days", () => {
+  it("skips weekends", () => {
+    const friday = new Date(2026, 11, 25);
+    expect(workingDaysFrom(friday, 3, true).map((d) => d.getDate())).toEqual([28, 29, 30]);
+    expect(workingDaysFrom(new Date(2026, 11, 26), 1).map((d) => d.getDate())).toEqual([28]);
+  });
+});
