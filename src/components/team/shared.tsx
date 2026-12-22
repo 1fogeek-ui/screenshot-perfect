@@ -388,6 +388,19 @@ export function ProfileDialog({
             </div>
           )}
           <div>
+            <p className="label">Location</p>
+            <p className="flex items-center gap-2 text-sm">
+              {employee.country ? (
+                <>
+                  <Flag country={employee.country} size={18} />
+                  {countryNames[employee.country]}
+                </>
+              ) : (
+                "—"
+              )}
+            </p>
+          </div>
+          <div>
             <p className="label">Work location</p>
             <p className="text-sm">{entry?.location ?? "Not set"}</p>
           </div>
@@ -704,24 +717,26 @@ export function EditProfileDialog({ onClose }: { onClose: () => void }) {
               onChange={(e) => setRole(e.target.value)}
             />
           </label>
-          <label className="col-span-2 max-sm:col-span-1">
-            <span className="label">Country (for public holidays)</span>
-            <div className="flex items-center gap-2">
-              {country && <Flag country={country} size={20} />}
-              <select
-                className="form-control w-full"
-                value={country}
-                onChange={(e) => setCountry(e.target.value as Country | "")}
-              >
-                <option value="">Other / none</option>
-                {countries.map((c) => (
-                  <option key={c} value={c}>
-                    {countryNames[c]}
-                  </option>
-                ))}
-              </select>
+          <div className="col-span-2 max-sm:col-span-1">
+            <p className="label">Location (country) · used for public holidays</p>
+            <div className="flex flex-wrap gap-2">
+              {countries.map((c) => (
+                <Button
+                  key={c}
+                  type="button"
+                  variant="outline"
+                  className={
+                    country === c ? "border-[#F5D36A] bg-[#FFF7D6] text-foreground" : "bg-card"
+                  }
+                  onClick={() => setCountry(country === c ? "" : c)}
+                >
+                  <Flag country={c} size={18} />
+                  {countryNames[c]}
+                  {country === c && <Check />}
+                </Button>
+              ))}
             </div>
-          </label>
+          </div>
           <div>
             <p className="label">Email</p>
             <p className="text-sm">{me.email || "—"}</p>
