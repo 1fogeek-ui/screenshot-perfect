@@ -720,3 +720,13 @@ textarea.form-control {
 .holiday-column .calendar-status {
   opacity: 0.6;
 }
+
+/* Tailwind v4 resets buttons to the default cursor: restore the pointer on clickable controls. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+summary,
+select,
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
