@@ -205,7 +205,7 @@ export function Flag({ country, size = 14 }: { country: Country; size?: number }
       viewBox="0 0 30 21"
       role="img"
       aria-label={country}
-      className="inline-block shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.12)]"
+      className="flag inline-block shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.12)]"
     >
       {country === "FR" && (
         <>
@@ -296,15 +296,22 @@ export function RemoteGlyph({ size, className }: GlyphProps) {
 export function HolidayGlyph({ size, className }: GlyphProps) {
   return (
     <svg {...glyph(size, className)}>
-      <path d="M11 21c.2-5 .6-9 2.6-13" stroke="#1E78D0" strokeWidth="2.6" strokeLinecap="round" />
       <path
-        d="M13.4 7.6C11.5 4.2 7.5 3.6 4 5c3 .2 4.8 1.3 6 3.2zM13.6 7.4c.5-3.2 3-5.2 6.4-5.2-2 1.2-3 2.8-3.4 5zM13.8 8c2.8-.8 5.8.4 7 3.4-2.2-1.4-4.4-1.6-6.2-.8zM12.8 8.3C10.6 9 9.4 11 9.6 13.4c1-2 2.4-3 4.4-3.6z"
-        fill="#1E78D0"
+        d="M10.2 21c.2-5.2 1.2-9.6 3.9-13.2"
+        stroke="#1E78D0"
+        strokeWidth="3.2"
+        strokeLinecap="round"
       />
+      <g fill="#1E78D0">
+        <path d="M14 7.6C12.2 4 8 2.8 3.2 4.9 6.8 5 9.2 6.2 10.8 8.6z" />
+        <path d="M14 7.4c.2-3.6 3-5.6 7-5.2-2.6 1-4.2 2.6-4.6 5.4z" />
+        <path d="M14.3 8c2.8-1.2 6.4 0 7.7 3.6-2.4-1.8-4.8-1.8-6.9-1z" />
+        <path d="M13.2 8.7C10.6 9.5 9.2 11.6 9.6 14.6c1-2.4 2.6-3.6 4.6-4.2z" />
+      </g>
       <path
-        d="M1.5 21.2c2.2-1.5 4.2-1.5 6.4 0 2.2 1.5 4.4 1.5 6.6 0s4.4-1.5 8 0"
+        d="M1.5 21.4c2.2-1.4 4.2-1.4 6.4 0s4.4 1.4 6.6 0 4.4-1.4 8 0"
         stroke="#5BA8F0"
-        strokeWidth="1.8"
+        strokeWidth="2"
         strokeLinecap="round"
       />
     </svg>

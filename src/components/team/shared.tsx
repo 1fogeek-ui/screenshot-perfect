@@ -72,7 +72,7 @@ export function StatusBadge({ status, small = false }: { status: Status; small?:
     <span
       className={`status-${status} inline-flex items-center gap-1.5 rounded-md px-2 py-1 ${small ? "text-[10px]" : "text-xs"}`}
     >
-      <Icon size={14} />
+      <Icon size={small ? 14 : 18} />
       {statuses[status].label}
     </span>
   );
