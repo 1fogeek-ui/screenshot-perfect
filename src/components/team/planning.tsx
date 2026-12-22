@@ -18,7 +18,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Flag, HolidayFlags } from "@/components/brand/icons";
-import { countries, countryNames, holidayFor, holidaysOn, holidayTitle } from "@/lib/team/holidays";
+import { countryNames, holidayFor, holidaysOn, holidayTitle } from "@/lib/team/holidays";
 import { MessageSquareText } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -30,14 +30,16 @@ function dayClass(day: Date) {
   return isSameDay(day, TODAY) ? "today-column" : "";
 }
 
-/** Flags of the countries (among the people shown) that have a public holiday that day. */
-function HolidayMark({ day, people }: { day: Date; people: Employee[] }) {
-  const present = new Set(people.map((p) => p.country));
-  const list = holidaysOn(day).filter((h) => present.has(h.country));
+/** Small flags on days that are a public holiday somewhere; the tooltip names each one. */
+function HolidayMark({ day }: { day: Date }) {
+  const list = holidaysOn(day);
   if (!list.length) return null;
   return (
-    <span className="mt-0.5 flex items-center justify-center gap-0.5" title={holidayTitle(list)}>
-      <HolidayFlags holidays={list} size={11} />
+    <span
+      className="mt-0.5 flex items-center justify-center gap-0.5"
+      title={`Public holiday\n${holidayTitle(list)}`}
+    >
+      <HolidayFlags holidays={list} size={13} />
     </span>
   );
 }
@@ -59,7 +61,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
   const [scope, setScope] = useState("all");
   const [selected, setSelected] = useState<{ employee: Employee; day: Date } | null>(null);
   const [editDay, setEditDay] = useState<string | null>(null);
-  const { schedule, query, employees, teams, me, updateMyProfile } = useTeam();
+  const { schedule, query, employees, teams, me } = useTeam();
   const days =
     view === "Day"
       ? [anchor]
@@ -211,22 +213,6 @@ export function Planning({ preview = false }: { preview?: boolean }) {
             </Button>
           </div>
         )}
-        {!preview && !me.country && (
-          <div className="flex flex-wrap items-center gap-3 border-t bg-[#FFF7D6] px-5 py-3 text-sm">
-            <span>Where do you live? Pick your country to see your public holidays:</span>
-            {countries.map((c) => (
-              <Button
-                key={c}
-                variant="outline"
-                size="sm"
-                onClick={() => updateMyProfile({ country: c })}
-              >
-                <Flag country={c} size={16} />
-                {countryNames[c]}
-              </Button>
-            ))}
-          </div>
-        )}
         <div className="calendar-scroll">
           {view === "Month" ? (
             <div className="month-grid">
@@ -247,7 +233,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                   key={dateKey(day)}
                 >
                   <p className="mb-1 text-xs font-semibold">{format(day, "d")}</p>
-                  <HolidayMark day={day} people={visible} />
+                  <HolidayMark day={day} />
                   {visible.slice(0, 3).map((e) => {
                     const entry = schedule[entryKey(e.id, day)];
                     return (
@@ -295,6 +281,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
                           <span className="ml-1.5 inline-block size-1.5 rounded-full bg-office-ink" />
                         )}
                       </strong>
+                      <HolidayMark day={day} />
                     </th>
                   ))}
                 </tr>
