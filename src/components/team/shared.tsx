@@ -1,12 +1,5 @@
 import { useRef, useState } from "react";
 import {
-  Building2,
-  Laptop,
-  Sun,
-  DoorOpen,
-  Plane,
-  MapPin,
-  Minus,
   Check,
   ArrowUpRight,
   CalendarDays,
@@ -31,34 +24,45 @@ import {
   type Employee,
 } from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
-import { LaptopArt, HolidayFlags, Flag } from "@/components/brand/icons";
+import {
+  LaptopArt,
+  HolidayFlags,
+  Flag,
+  OfficeGlyph,
+  RemoteGlyph,
+  HolidayGlyph,
+  AbsentGlyph,
+  TripGlyph,
+  OtherGlyph,
+  UnavailableGlyph,
+} from "@/components/brand/icons";
 import { countries, countryNames, holidayFor, type Country } from "@/lib/team/holidays";
 export const statusIcons = {
-  office: Building2,
-  remote: Laptop,
-  holiday: Sun,
-  absence: DoorOpen,
-  trip: Plane,
-  other: MapPin,
-  unavailable: Minus,
+  office: OfficeGlyph,
+  remote: RemoteGlyph,
+  holiday: HolidayGlyph,
+  absence: AbsentGlyph,
+  trip: TripGlyph,
+  other: OtherGlyph,
+  unavailable: UnavailableGlyph,
 };
 const tileColors: Record<Status, string> = {
-  office: "#FFF0B3",
-  remote: "#DCEBFA",
-  holiday: "#FFE3CC",
-  absence: "#E9DFF5",
-  trip: "#D5F2E6",
-  other: "#FADCE3",
-  unavailable: "#ECECEA",
+  office: "#FFF7DC",
+  remote: "#F0EBFC",
+  holiday: "#DFF0FD",
+  absence: "#FDEBE5",
+  trip: "#E3F5E8",
+  other: "#FBE7EC",
+  unavailable: "#ECEFF3",
 };
 export function StatusTile({ status }: { status: Status }) {
   const Icon = statusIcons[status];
   return (
     <span
-      className="grid size-7 shrink-0 place-items-center rounded-lg text-[#1D1D1B]"
+      className="grid size-8 shrink-0 place-items-center rounded-lg"
       style={{ background: tileColors[status] }}
     >
-      <Icon size={16} strokeWidth={1.8} />
+      <Icon size={20} />
     </span>
   );
 }
@@ -68,7 +72,7 @@ export function StatusBadge({ status, small = false }: { status: Status; small?:
     <span
       className={`status-${status} inline-flex items-center gap-1.5 rounded-md px-2 py-1 ${small ? "text-[10px]" : "text-xs"}`}
     >
-      <Icon size={12} />
+      <Icon size={14} />
       {statuses[status].label}
     </span>
   );

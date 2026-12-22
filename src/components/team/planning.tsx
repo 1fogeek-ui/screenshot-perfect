@@ -17,7 +17,7 @@ import {
   Search,
   ArrowRight,
 } from "lucide-react";
-import { Flag, HolidayFlags } from "@/components/brand/icons";
+import { Flag, HolidayFlags, PublicHolidayGlyph } from "@/components/brand/icons";
 import { countries, countryNames, holidayFor, holidaysOn } from "@/lib/team/holidays";
 import { Info, MessageSquareText } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -60,7 +60,10 @@ function HolidayMark({ day }: { day: Date }) {
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-64 p-3 text-left">
-        <p className="mb-2 text-xs font-semibold">Public holiday · {format(day, "EEEE d MMMM")}</p>
+        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold">
+          <PublicHolidayGlyph size={16} />
+          Public holiday · {format(day, "EEEE d MMMM")}
+        </p>
         <ul className="grid gap-1.5">
           {list.map((h) => (
             <li key={h.country} className="flex items-center gap-2 text-xs">

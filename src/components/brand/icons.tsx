@@ -254,3 +254,158 @@ export function HolidayFlags({
     </span>
   );
 }
+
+/* ---------- Status glyphs (two-tone, drawn on a 24px grid) ---------- */
+type GlyphProps = { size?: number | string; className?: string; strokeWidth?: number };
+const glyph = (size: GlyphProps["size"], className?: string) => ({
+  width: size ?? 16,
+  height: size ?? 16,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  "aria-hidden": true,
+  className,
+});
+
+export function OfficeGlyph({ size, className }: GlyphProps) {
+  return (
+    <svg {...glyph(size, className)}>
+      <rect x="1.5" y="9" width="4.5" height="12" rx="1" fill="#F7B21A" />
+      <rect x="7" y="3.5" width="8" height="17.5" rx="1.2" fill="#F29D12" />
+      <g fill="#fff">
+        <rect x="9" y="6.5" width="1.8" height="1.8" rx=".4" />
+        <rect x="11.8" y="6.5" width="1.8" height="1.8" rx=".4" />
+        <rect x="9" y="10.5" width="1.8" height="1.8" rx=".4" />
+        <rect x="11.8" y="10.5" width="1.8" height="1.8" rx=".4" />
+        <rect x="9" y="14.5" width="1.8" height="1.8" rx=".4" />
+        <rect x="11.8" y="14.5" width="1.8" height="1.8" rx=".4" />
+      </g>
+      <circle cx="19" cy="12.5" r="3.4" fill="#F7B21A" />
+      <rect x="18.4" y="15" width="1.2" height="6" rx=".6" fill="#F29D12" />
+      <rect x="1" y="20.6" width="22" height="1.4" rx=".7" fill="#F29D12" />
+    </svg>
+  );
+}
+export function RemoteGlyph({ size, className }: GlyphProps) {
+  return (
+    <svg {...glyph(size, className)}>
+      <rect x="4.2" y="4.5" width="15.6" height="11" rx="2" stroke="#6B52C2" strokeWidth="2.2" />
+      <rect x="1.5" y="16.8" width="21" height="3" rx="1.5" fill="#6B52C2" />
+    </svg>
+  );
+}
+export function HolidayGlyph({ size, className }: GlyphProps) {
+  return (
+    <svg {...glyph(size, className)}>
+      <path d="M11 21c.2-5 .6-9 2.6-13" stroke="#1E78D0" strokeWidth="2.6" strokeLinecap="round" />
+      <path
+        d="M13.4 7.6C11.5 4.2 7.5 3.6 4 5c3 .2 4.8 1.3 6 3.2zM13.6 7.4c.5-3.2 3-5.2 6.4-5.2-2 1.2-3 2.8-3.4 5zM13.8 8c2.8-.8 5.8.4 7 3.4-2.2-1.4-4.4-1.6-6.2-.8zM12.8 8.3C10.6 9 9.4 11 9.6 13.4c1-2 2.4-3 4.4-3.6z"
+        fill="#1E78D0"
+      />
+      <path
+        d="M1.5 21.2c2.2-1.5 4.2-1.5 6.4 0 2.2 1.5 4.4 1.5 6.6 0s4.4-1.5 8 0"
+        stroke="#5BA8F0"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+export function AbsentGlyph({ size, className }: GlyphProps) {
+  return (
+    <svg {...glyph(size, className)}>
+      <circle cx="9.5" cy="6.8" r="4" fill="#EE6C4D" />
+      <path d="M1.5 20.5c0-4.4 3.4-7.2 8-7.2s8 2.8 8 7.2z" fill="#EE6C4D" />
+      <circle cx="18" cy="16" r="5.2" fill="#EE6C4D" stroke="#fff" strokeWidth="1.6" />
+      <path
+        d="M15.9 13.9l4.2 4.2M20.1 13.9l-4.2 4.2"
+        stroke="#fff"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+export function TripGlyph({ size, className }: GlyphProps) {
+  return (
+    <svg {...glyph(size, className)}>
+      <path
+        d="M8.5 7.5V5.8c0-1 .8-1.8 1.8-1.8h3.4c1 0 1.8.8 1.8 1.8v1.7"
+        stroke="#2E8B57"
+        strokeWidth="2"
+      />
+      <rect x="2" y="7" width="20" height="13" rx="2.6" fill="#2E8B57" />
+      <path d="M2 12.6c6 1.2 14 1.2 20 0" stroke="#CFEBD9" strokeWidth="1.4" />
+      <rect x="10" y="11.6" width="4" height="3.2" rx="1" fill="#CFEBD9" />
+    </svg>
+  );
+}
+export function OtherGlyph({ size, className }: GlyphProps) {
+  return (
+    <svg {...glyph(size, className)}>
+      <path
+        d="M12 22c-4.2-4.6-6.6-8-6.6-11.2a6.6 6.6 0 1113.2 0C18.6 14 16.2 17.4 12 22z"
+        fill="#D9567A"
+      />
+      <circle cx="12" cy="10.6" r="2.6" fill="#fff" />
+    </svg>
+  );
+}
+function CalendarBase({ color, soft }: { color: string; soft: string }) {
+  return (
+    <>
+      <rect x="2" y="4.5" width="17" height="15" rx="2.6" fill={color} />
+      <rect x="4" y="9" width="13" height="8.5" rx="1" fill="#fff" opacity=".92" />
+      <rect
+        x="6"
+        y="1.8"
+        width="2"
+        height="4.4"
+        rx="1"
+        fill={color}
+        stroke="#fff"
+        strokeWidth=".8"
+      />
+      <rect
+        x="13"
+        y="1.8"
+        width="2"
+        height="4.4"
+        rx="1"
+        fill={color}
+        stroke="#fff"
+        strokeWidth=".8"
+      />
+      <g fill={soft}>
+        <rect x="5.6" y="10.6" width="2.4" height="2.2" rx=".5" />
+        <rect x="9.3" y="10.6" width="2.4" height="2.2" rx=".5" />
+        <rect x="13" y="10.6" width="2.4" height="2.2" rx=".5" />
+        <rect x="5.6" y="14" width="2.4" height="2.2" rx=".5" />
+        <rect x="9.3" y="14" width="2.4" height="2.2" rx=".5" />
+      </g>
+    </>
+  );
+}
+export function UnavailableGlyph({ size, className }: GlyphProps) {
+  return (
+    <svg {...glyph(size, className)}>
+      <CalendarBase color="#5F6670" soft="#B8BEC7" />
+      <circle cx="18" cy="17.5" r="5" fill="#5F6670" stroke="#fff" strokeWidth="1.5" />
+      <path d="M18 14.8v2.9h2.2" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+export function PublicHolidayGlyph({ size, className }: GlyphProps) {
+  return (
+    <svg {...glyph(size, className)}>
+      <CalendarBase color="#1B8F8F" soft="#8CCFCF" />
+      <circle cx="18" cy="17.5" r="5" fill="#1B8F8F" stroke="#fff" strokeWidth="1.5" />
+      <path
+        d="M15.7 17.6l1.6 1.6 3-3.2"
+        stroke="#fff"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
