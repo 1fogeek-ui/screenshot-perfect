@@ -1,12 +1,13 @@
 import { addDays } from "date-fns";
 
-export type Country = "FR" | "ES" | "NL";
+export type Country = "FR" | "ES" | "NL" | "PT";
 export type Holiday = { country: Country; name: string };
 
 export const countryNames: Record<Country, string> = {
   FR: "France",
   ES: "Spain",
   NL: "Netherlands",
+  PT: "Portugal",
 };
 
 /** Easter Sunday (Gregorian computus). */
@@ -79,10 +80,25 @@ function build(year: number): Map<string, Holiday[]> {
   add("NL", rel(50), "Whit Monday");
   fixed("NL", 12, 25, "Christmas Day");
   fixed("NL", 12, 26, "Boxing Day");
+
+  // Portugal
+  fixed("PT", 1, 1, "New Year's Day");
+  add("PT", rel(-2), "Good Friday");
+  add("PT", rel(0), "Easter Sunday");
+  fixed("PT", 4, 25, "Freedom Day");
+  fixed("PT", 5, 1, "Labour Day");
+  add("PT", rel(60), "Corpus Christi");
+  fixed("PT", 6, 10, "Portugal Day");
+  fixed("PT", 8, 15, "Assumption");
+  fixed("PT", 10, 5, "Republic Day");
+  fixed("PT", 11, 1, "All Saints' Day");
+  fixed("PT", 12, 1, "Restoration of Independence");
+  fixed("PT", 12, 8, "Immaculate Conception");
+  fixed("PT", 12, 25, "Christmas Day");
   return map;
 }
 
-/** Public holidays falling on a given day, for France, Spain and the Netherlands. */
+/** Public holidays falling on a given day, for France, Spain, the Netherlands and Portugal. */
 export function holidaysOn(day: Date): Holiday[] {
   const year = day.getFullYear();
   let map = cache.get(year);
@@ -97,9 +113,9 @@ export function holidayTitle(list: Holiday[]): string {
   return list.map((h) => `${countryNames[h.country]}: ${h.name}`).join("\n");
 }
 
-export const countries: Country[] = ["FR", "ES", "NL"];
+export const countries: Country[] = ["FR", "ES", "NL", "PT"];
 export function isCountry(value: unknown): value is Country {
-  return value === "FR" || value === "ES" || value === "NL";
+  return value === "FR" || value === "ES" || value === "NL" || value === "PT";
 }
 /** Public holidays that apply to someone living in `country`. */
 export function holidayFor(country: Country | null, day: Date): Holiday | undefined {

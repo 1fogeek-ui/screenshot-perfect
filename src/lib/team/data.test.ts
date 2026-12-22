@@ -120,10 +120,10 @@ describe("public holidays", () => {
         .map((h) => h.country)
         .sort();
     expect(countries(new Date(2026, 6, 14))).toEqual(["FR"]);
-    expect(countries(new Date(2026, 11, 25))).toEqual(["ES", "FR", "NL"]);
+    expect(countries(new Date(2026, 11, 25))).toEqual(["ES", "FR", "NL", "PT"]);
     expect(countries(new Date(2026, 3, 27))).toEqual(["NL"]);
     expect(countries(new Date(2026, 3, 6))).toEqual(["FR", "NL"]);
-    expect(countries(new Date(2026, 3, 3))).toEqual(["ES"]);
+    expect(countries(new Date(2026, 3, 3))).toEqual(["ES", "PT"]);
     expect(countries(new Date(2026, 6, 15))).toEqual([]);
   });
 });
@@ -135,5 +135,15 @@ describe("working days", () => {
     const friday = new Date(2026, 11, 25);
     expect(workingDaysFrom(friday, 3, true).map((d) => d.getDate())).toEqual([28, 29, 30]);
     expect(workingDaysFrom(new Date(2026, 11, 26), 1).map((d) => d.getDate())).toEqual([28]);
+  });
+});
+
+describe("Portugal holidays", () => {
+  it("lists Portuguese holidays", () => {
+    const pt = (d: Date) => holidaysOn(d).some((h) => h.country === "PT");
+    expect(pt(new Date(2026, 5, 10))).toBe(true);
+    expect(pt(new Date(2026, 3, 25))).toBe(true);
+    expect(pt(new Date(2026, 5, 4))).toBe(true); // Corpus Christi 2026
+    expect(pt(new Date(2026, 5, 12))).toBe(false);
   });
 });

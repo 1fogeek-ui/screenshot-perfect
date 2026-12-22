@@ -155,7 +155,9 @@ export function Legend() {
           </span>
         ))}
       <span className="flex items-center gap-1.5">
-        <HolidayFlags holidays={[{ country: "FR" }, { country: "ES" }, { country: "NL" }]} />
+        <HolidayFlags
+          holidays={[{ country: "FR" }, { country: "ES" }, { country: "NL" }, { country: "PT" }]}
+        />
         Public holiday
       </span>
     </div>

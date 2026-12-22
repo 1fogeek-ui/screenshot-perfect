@@ -1,3 +1,4 @@
+import type { Country } from "@/lib/team/holidays";
 import type { Mood } from "@/lib/team/data";
 
 const INK = "#1D1D1B";
@@ -195,7 +196,7 @@ export function TeamArt({ className }: { className?: string }) {
 }
 
 /** Small SVG flags (emoji flags do not render on Windows). */
-export function Flag({ country, size = 14 }: { country: "FR" | "ES" | "NL"; size?: number }) {
+export function Flag({ country, size = 14 }: { country: Country; size?: number }) {
   const h = Math.round(size * 0.7);
   return (
     <svg
@@ -219,6 +220,14 @@ export function Flag({ country, size = 14 }: { country: "FR" | "ES" | "NL"; size
           <rect y="5" width="30" height="11" fill="#F1BF00" />
         </>
       )}
+      {country === "PT" && (
+        <>
+          <rect width="12" height="21" fill="#046A38" />
+          <rect x="12" width="18" height="21" fill="#DA291C" />
+          <circle cx="12" cy="10.5" r="4" fill="#FFE000" />
+          <circle cx="12" cy="10.5" r="2" fill="#DA291C" />
+        </>
+      )}
       {country === "NL" && (
         <>
           <rect width="30" height="7" fill="#AE1C28" />
@@ -234,7 +243,7 @@ export function HolidayFlags({
   holidays,
   size = 12,
 }: {
-  holidays: { country: "FR" | "ES" | "NL" }[];
+  holidays: { country: Country }[];
   size?: number;
 }) {
   return (

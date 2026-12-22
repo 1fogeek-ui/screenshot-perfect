@@ -193,7 +193,9 @@ create table if not exists public.teams (
 create unique index if not exists teams_name_unique on public.teams (lower(name));
 
 alter table public.profiles add column if not exists job_title text;
-alter table public.profiles add column if not exists country text check (country in ('FR', 'ES', 'NL'));
+alter table public.profiles add column if not exists country text;
+alter table public.profiles drop constraint if exists profiles_country_check;
+alter table public.profiles add constraint profiles_country_check check (country in ('FR', 'ES', 'NL', 'PT'));
 alter table public.profiles add column if not exists team_id uuid references public.teams (id) on delete set null;
 do $$ begin
   if not exists (
