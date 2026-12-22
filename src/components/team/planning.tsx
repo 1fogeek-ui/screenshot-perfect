@@ -18,7 +18,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Flag, HolidayFlags } from "@/components/brand/icons";
-import { countryNames, holidayFor, holidaysOn, holidayTitle } from "@/lib/team/holidays";
+import { countries, countryNames, holidayFor, holidaysOn, holidayTitle } from "@/lib/team/holidays";
 import { MessageSquareText } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,7 @@ export function Planning({ preview = false }: { preview?: boolean }) {
   const [scope, setScope] = useState("all");
   const [selected, setSelected] = useState<{ employee: Employee; day: Date } | null>(null);
   const [editDay, setEditDay] = useState<string | null>(null);
-  const { schedule, query, employees, teams, me } = useTeam();
+  const { schedule, query, employees, teams, me, updateMyProfile } = useTeam();
   const days =
     view === "Day"
       ? [anchor]
@@ -209,6 +209,22 @@ export function Planning({ preview = false }: { preview?: boolean }) {
             >
               Clear filters
             </Button>
+          </div>
+        )}
+        {!preview && !me.country && (
+          <div className="flex flex-wrap items-center gap-3 border-t bg-[#FFF7D6] px-5 py-3 text-sm">
+            <span>Where do you live? Pick your country to see your public holidays:</span>
+            {countries.map((c) => (
+              <Button
+                key={c}
+                variant="outline"
+                size="sm"
+                onClick={() => updateMyProfile({ country: c })}
+              >
+                <Flag country={c} size={16} />
+                {countryNames[c]}
+              </Button>
+            ))}
           </div>
         )}
         <div className="calendar-scroll">
