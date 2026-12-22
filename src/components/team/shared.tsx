@@ -455,20 +455,13 @@ export function QuickStatus() {
   );
 }
 export function UpdateButton() {
-  const [open, setOpen] = useState(false);
   const [model, setModel] = useState(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>
-        <CalendarDays />
-        Update my status
-        <ArrowUpRight />
-      </Button>
-      <Button variant="outline" onClick={() => setModel(true)}>
+      <Button onClick={() => setModel(true)}>
         <Repeat />
         Weekly model
       </Button>
-      {open && <ScheduleEditor open={open} onOpenChange={setOpen} />}
       {model && <WeekModelDialog onClose={() => setModel(false)} />}
     </>
   );
