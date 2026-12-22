@@ -49,7 +49,7 @@ export const statusIcons = {
 const tileColors: Record<Status, string> = {
   office: "#FFF7DC",
   remote: "#F0EBFC",
-  holiday: "#DFF0FD",
+  holiday: "#FFEBD2",
   absence: "#FDEBE5",
   trip: "#E3F5E8",
   other: "#FBE7EC",

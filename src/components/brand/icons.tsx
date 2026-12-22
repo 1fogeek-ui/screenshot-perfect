@@ -307,7 +307,7 @@ export function RemoteGlyph({ size, className }: GlyphProps) {
     </svg>
   );
 }
-export function HolidayGlyph({ size, className }: GlyphProps) {
+export function PublicHolidayGlyph({ size, className }: GlyphProps) {
   return (
     <svg {...glyph(size, className)}>
       {/* sun */}
@@ -467,7 +467,7 @@ export function UnavailableGlyph({ size, className }: GlyphProps) {
     </svg>
   );
 }
-export function PublicHolidayGlyph({ size, className }: GlyphProps) {
+export function HolidayGlyph({ size, className }: GlyphProps) {
   return (
     <svg {...glyph(size, className)}>
       <circle cx="12" cy="8.5" r="7.8" fill="#FDEFD2" />
