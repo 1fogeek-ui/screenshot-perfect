@@ -11,90 +11,17 @@ const line = {
   strokeLinejoin: "round",
 } as const;
 
-/** Soft tinted disc with a small outlined illustration, one per mood. */
+/** Mood pictures (PNGs in /public/icons/mood), one per mood. */
 export function MoodIcon({ mood, size = 44 }: { mood: Mood; size?: number }) {
-  const art: Record<Mood, { bg: string; body: React.ReactNode }> = {
-    motivated: {
-      bg: "#FFF3C4",
-      body: (
-        <g {...line}>
-          <path d="M31 9c6 0 8 2 8 8 0 7-8 15-15 17l-9-9c2-7 9-16 16-16z" fill="#fff" />
-          <circle cx="30" cy="18" r="3" />
-          <path d="M15 25l-6 2 5 5M23 33l-2 6-5-5" />
-          <path d="M11 37l-4 4M16 41l-3 3" stroke={YELLOW} />
-        </g>
-      ),
-    },
-    happy: {
-      bg: "#FFF3C4",
-      body: (
-        <g {...line}>
-          <circle cx="24" cy="24" r="13" />
-          <path d="M19 21v1M29 21v1" strokeWidth="3" />
-          <path d="M18 27c2 4 10 4 12 0" />
-        </g>
-      ),
-    },
-    focus: {
-      bg: "#D5F5E8",
-      body: (
-        <g {...line}>
-          <circle cx="23" cy="25" r="13" />
-          <circle cx="23" cy="25" r="7.5" />
-          <circle cx="23" cy="25" r="2.5" fill={INK} />
-          <path d="M24 24l12-12M36 12l.5-5M36 12l5-.5" />
-        </g>
-      ),
-    },
-    calm: {
-      bg: "#E3F4DC",
-      body: (
-        <g {...line}>
-          <path d="M24 9c6 6 7 14 0 23-7-9-6-17 0-23z" fill="#9AD29A" />
-          <path d="M24 32c-8 0-13-5-14-12 8 0 13 4 14 12z" fill="#B9E0B3" />
-          <path d="M24 32c8 0 13-5 14-12-8 0-13 4-14 12z" fill="#B9E0B3" />
-        </g>
-      ),
-    },
-    tired: {
-      bg: "#E0F0FC",
-      body: (
-        <g {...line}>
-          <circle cx="22" cy="27" r="11" />
-          <path d="M16 26q2 2 4 0M24 26q2 2 4 0M20 32q2 1.5 4 0" />
-          <path d="M31 9h5l-5 6h5M38 16h3l-3 4h3" strokeWidth="1.6" />
-        </g>
-      ),
-    },
-    stressed: {
-      bg: "#EFE3F7",
-      body: (
-        <g {...line}>
-          <circle cx="24" cy="28" r="12" fill="#FDE4DC" />
-          <path d="M16 23l5 2M32 23l-5 2M18 29h4M26 29h4M19 36q5-4 10 0" />
-          <path d="M24 5c-2 3-3 4-3 5.5a3 3 0 006 0C27 9 26 8 24 5z" fill="#A9D6F5" />
-        </g>
-      ),
-    },
-    sick: {
-      bg: "#FDE3D8",
-      body: (
-        <g {...line}>
-          <circle cx="22" cy="25" r="12" />
-          <path d="M17 23h3M25 23h3M18 31q4-2.5 8 0" />
-          <rect x="33" y="14" width="5.5" height="19" rx="2.7" fill="#fff" />
-          <circle cx="35.7" cy="36" r="3.2" fill="#F28B82" />
-          <path d="M35.7 18v14" stroke="#F28B82" />
-        </g>
-      ),
-    },
-  };
-  const { bg, body } = art[mood];
   return (
-    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden>
-      <circle cx="24" cy="24" r="24" fill={bg} />
-      {body}
-    </svg>
+    <img
+      src={`/icons/mood/${mood}.png`}
+      alt=""
+      width={size}
+      height={size}
+      draggable={false}
+      className="shrink-0 rounded-full"
+    />
   );
 }
 
