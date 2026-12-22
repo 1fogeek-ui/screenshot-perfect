@@ -49,6 +49,7 @@ function placeholderFor(profile: CurrentProfile): Employee {
 interface TeamState {
   schedule: Schedule;
   save: (days: string[], entry: ScheduleEntry | null) => void;
+  saveMany: (changes: { days: string[]; entry: ScheduleEntry | null }[]) => void;
   notifications: string[];
   clearNotifications: () => void;
   query: string;
@@ -106,22 +107,25 @@ export function TeamProvider({
       .then(() => notify(message))
       .catch((e: unknown) => failed(e, "The change could not be saved."));
   }
-  function save(days: string[], entry: ScheduleEntry | null) {
+  function saveMany(changes: { days: string[]; entry: ScheduleEntry | null }[]) {
     setError(null);
     // Show the change straight away, then confirm it with the database.
     queryClient.setQueryData<Schedule>(scheduleQuery.queryKey, (previous) =>
-      updateSchedule(previous ?? NO_SCHEDULE, meId, days, entry),
+      changes.reduce(
+        (current, c) => updateSchedule(current, meId, c.days, c.entry),
+        previous ?? NO_SCHEDULE,
+      ),
     );
-    saveScheduleRemote(meId, days, entry)
-      .then(() =>
-        notify(
-          `Your schedule was updated for ${days.length} ${days.length === 1 ? "day" : "days"}.`,
-        ),
-      )
+    const total = changes.reduce((sum, c) => sum + c.days.length, 0);
+    Promise.all(changes.map((c) => saveScheduleRemote(meId, c.days, c.entry)))
+      .then(() => notify(`Your schedule was updated for ${total} ${total === 1 ? "day" : "days"}.`))
       .catch((e: unknown) => {
         failed(e, "Your schedule could not be saved.");
         void queryClient.invalidateQueries({ queryKey: scheduleQuery.queryKey });
       });
+  }
+  function save(days: string[], entry: ScheduleEntry | null) {
+    saveMany([{ days, entry }]);
   }
   /** Team management is for admins and managers; the database enforces the same rule. */
   function guarded(action: () => void) {
@@ -132,6 +136,7 @@ export function TeamProvider({
       value={{
         schedule,
         save,
+        saveMany,
         notifications,
         clearNotifications: () => setNotifications([]),
         query,

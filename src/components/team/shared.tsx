@@ -14,6 +14,7 @@ import {
   Trash2,
   Crown,
   MessageSquareText,
+  Repeat,
 } from "lucide-react";
 import { format, addDays, startOfWeek } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -454,6 +455,7 @@ export function QuickStatus() {
 }
 export function UpdateButton() {
   const [open, setOpen] = useState(false);
+  const [model, setModel] = useState(false);
   return (
     <>
       <Button onClick={() => setOpen(true)}>
@@ -461,8 +463,123 @@ export function UpdateButton() {
         Update my status
         <ArrowUpRight />
       </Button>
+      <Button variant="outline" onClick={() => setModel(true)}>
+        <Repeat />
+        Weekly model
+      </Button>
       {open && <ScheduleEditor open={open} onOpenChange={setOpen} />}
+      {model && <WeekModelDialog onClose={() => setModel(false)} />}
     </>
+  );
+}
+
+const weekdayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+const weekChoices = [1, 2, 4, 8, 12];
+
+/** A reusable Monday–Friday pattern, applied to this week and the weeks that follow. */
+export function WeekModelDialog({ onClose }: { onClose: () => void }) {
+  const { schedule, saveMany, me } = useTeam();
+  const monday = startOfWeek(TODAY, { weekStartsOn: 1 });
+  // Start from what is already planned this week so the model is easy to tweak.
+  const [model, setModel] = useState<(Status | "")[]>(() =>
+    weekdayNames.map((_, i) => schedule[entryKey(me.id, addDays(monday, i))]?.status ?? ""),
+  );
+  const [weeks, setWeeks] = useState(4);
+  const [skipHolidays, setSkipHolidays] = useState(true);
+  const chosen = model.filter(Boolean).length;
+  function apply() {
+    const byStatus = new Map<Status, string[]>();
+    for (let w = 0; w < weeks; w++) {
+      model.forEach((status, i) => {
+        const day = addDays(monday, w * 7 + i);
+        if (!status || day < TODAY) return;
+        if (skipHolidays && holidayFor(me.country, day)) return;
+        byStatus.set(status, [...(byStatus.get(status) ?? []), dateKey(day)]);
+      });
+    }
+    const changes = [...byStatus].map(([status, days]) => ({
+      days,
+      entry: { status, location: statuses[status].location, message: "" },
+    }));
+    if (changes.length) saveMany(changes);
+    onClose();
+  }
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="max-w-[480px]">
+        <DialogTitle>Weekly model</DialogTitle>
+        <DialogDescription>
+          Pick a status for each weekday, then apply the pattern to this week and the following
+          ones.
+        </DialogDescription>
+        <div className="grid gap-2">
+          {weekdayNames.map((name, i) => (
+            <label key={name} className="flex items-center gap-3">
+              <span className="w-24 text-sm font-semibold">{name}</span>
+              {model[i] && <StatusTile status={model[i]} />}
+              <select
+                className="form-control flex-1"
+                aria-label={name}
+                value={model[i]}
+                onChange={(e) =>
+                  setModel(model.map((v, j) => (j === i ? (e.target.value as Status | "") : v)))
+                }
+              >
+                <option value="">Leave unchanged</option>
+                {(Object.keys(statuses) as Status[]).map((s) => (
+                  <option key={s} value={s}>
+                    {statuses[s].label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+        <label>
+          <span className="label">Apply to</span>
+          <select
+            className="form-control w-full"
+            value={weeks}
+            onChange={(e) => setWeeks(Number(e.target.value))}
+          >
+            {weekChoices.map((n) => (
+              <option key={n} value={n}>
+                {n === 1
+                  ? "This week only"
+                  : `This week and the next ${n - 1} week${n > 2 ? "s" : ""}`}
+              </option>
+            ))}
+          </select>
+        </label>
+        {me.country && (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={skipHolidays}
+              onChange={(e) => setSkipHolidays(e.target.checked)}
+            />
+            Skip public holidays in {countryNames[me.country]}
+          </label>
+        )}
+        <p className="text-xs text-muted-foreground">
+          Days already passed are not changed. Existing statuses on the chosen days are replaced.
+        </p>
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button disabled={!chosen} onClick={apply}>
+            <Check />
+            Apply model
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
