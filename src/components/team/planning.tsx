@@ -18,8 +18,9 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Flag, HolidayFlags } from "@/components/brand/icons";
-import { countryNames, holidayFor, holidaysOn, holidayTitle } from "@/lib/team/holidays";
-import { MessageSquareText } from "lucide-react";
+import { countryNames, holidayFor, holidaysOn } from "@/lib/team/holidays";
+import { Info, MessageSquareText } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { TODAY, dateKey, entryKey, type Employee } from "@/lib/team/data";
@@ -30,17 +31,36 @@ function dayClass(day: Date) {
   return isSameDay(day, TODAY) ? "today-column" : "";
 }
 
-/** Small flags on days that are a public holiday somewhere; the tooltip names each one. */
+/** Flags plus an info button; clicking it lists each public holiday of that day. */
 function HolidayMark({ day }: { day: Date }) {
   const list = holidaysOn(day);
   if (!list.length) return null;
   return (
-    <span
-      className="mt-0.5 flex items-center justify-center gap-0.5"
-      title={`Public holiday\n${holidayTitle(list)}`}
-    >
-      <HolidayFlags holidays={list} size={13} />
-    </span>
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={`Public holiday on ${format(day, "d MMMM")}: show details`}
+          className="mx-auto mt-0.5 flex items-center gap-1 rounded px-1 py-0.5 hover:bg-accent"
+        >
+          <HolidayFlags holidays={list} size={13} />
+          <Info size={13} className="text-muted-foreground" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-64 p-3 text-left">
+        <p className="mb-2 text-xs font-semibold">Public holiday · {format(day, "EEEE d MMMM")}</p>
+        <ul className="grid gap-1.5">
+          {list.map((h) => (
+            <li key={h.country} className="flex items-center gap-2 text-xs">
+              <Flag country={h.country} size={16} />
+              <span>
+                <strong>{countryNames[h.country]}</strong> · {h.name}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </PopoverContent>
+    </Popover>
   );
 }
 
