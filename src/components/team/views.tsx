@@ -1,4 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { format, addDays, startOfWeek } from "date-fns";
 import {
   CalendarDays,
@@ -26,8 +28,10 @@ import {
   isManager,
   statuses,
   workingDaysFrom,
+  initialsOf,
   type Employee,
 } from "@/lib/team/data";
+import { invitationsQuery } from "@/lib/team/remote";
 import { useTeam } from "@/lib/team/context";
 import {
   Avatar,
@@ -296,6 +300,7 @@ export function Teams() {
     error,
     dismissError,
   } = useTeam();
+  const invitations = useQuery({ ...invitationsQuery, enabled: canManageTeams });
   const [selected, setSelected] = useState(teams[0]?.name ?? "");
   const [person, setPerson] = useState<Employee | null>(null);
   const [creating, setCreating] = useState(false);
@@ -305,6 +310,7 @@ export function Teams() {
   const members = employees.filter((e) => e.team === team);
   const manager = employees.find((e) => e.id === current?.managerId) ?? null;
   const unassigned = employees.filter((e) => !e.team);
+  const invited = (invitations.data ?? []).filter((i) => !!current?.id && i.team_id === current.id);
   return (
     <main className="page fade-in">
       <div className="page-heading">
@@ -476,7 +482,38 @@ export function Teams() {
                 </div>
               );
             })}
-            {!members.length && (
+            {invited.map((i) => {
+              const name = `${i.first_name} ${i.last_name}`.trim() || i.email;
+              return (
+                <div
+                  key={i.id}
+                  className="flex flex-wrap items-center justify-between gap-4 border-b py-4 opacity-80"
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="grid size-[38px] place-items-center rounded-full border border-dashed text-xs font-semibold text-muted-foreground">
+                      {initialsOf(name)}
+                    </span>
+                    <span className="text-left">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold">
+                        {name}
+                        {i.role === "manager" && (
+                          <span className="inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-[9px] text-trip-ink">
+                            <Crown size={10} /> Manager
+                          </span>
+                        )}
+                      </span>
+                      <span className="mt-1 block text-[10px] font-normal text-muted-foreground">
+                        {i.job_title || "No job title"} · {i.email}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="rounded-md bg-accent px-2 py-1 text-[10px] text-muted-foreground">
+                    Invited · waiting for first sign-in
+                  </span>
+                </div>
+              );
+            })}
+            {!members.length && !invited.length && (
               <div className="flex flex-col items-center border-b py-8 text-center text-sm text-muted-foreground">
                 <TeamArt className="mb-2 h-24 w-auto" />
                 <p>This team has no members yet.</p>
