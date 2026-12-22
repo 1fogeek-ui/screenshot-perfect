@@ -296,22 +296,38 @@ export function RemoteGlyph({ size, className }: GlyphProps) {
 export function HolidayGlyph({ size, className }: GlyphProps) {
   return (
     <svg {...glyph(size, className)}>
+      {/* sun */}
+      <circle cx="17.6" cy="6.6" r="3.1" fill="#FF9A2E" />
+      <g stroke="#FFB347" strokeWidth="1.1" strokeLinecap="round">
+        <path d="M17.6 1.6v1.2M21.3 3l-.9.9M23 6.6h-1.2M21.3 10.2l-.9-.9M13.9 3l.9.9" />
+      </g>
+      {/* palm */}
       <path
-        d="M10.2 21c.2-5.2 1.2-9.6 3.9-13.2"
-        stroke="#1E78D0"
-        strokeWidth="3.2"
+        d="M6.6 19.2c-.4-3.6 0-7 2-10.4"
+        stroke="#2A5FB0"
+        strokeWidth="2.6"
         strokeLinecap="round"
       />
-      <g fill="#1E78D0">
-        <path d="M14 7.6C12.2 4 8 2.8 3.2 4.9 6.8 5 9.2 6.2 10.8 8.6z" />
-        <path d="M14 7.4c.2-3.6 3-5.6 7-5.2-2.6 1-4.2 2.6-4.6 5.4z" />
-        <path d="M14.3 8c2.8-1.2 6.4 0 7.7 3.6-2.4-1.8-4.8-1.8-6.9-1z" />
-        <path d="M13.2 8.7C10.6 9.5 9.2 11.6 9.6 14.6c1-2.4 2.6-3.6 4.6-4.2z" />
+      <g fill="#27B38A">
+        <path d="M8.4 8.8C7 4.2 3.6 3 1.2 4.6c3.2-.1 5.2 1.5 7.2 4.2z" />
+        <path d="M8.6 8.8c.6-3.8 3.6-5.4 6.6-4.4-3 .2-4.8 1.8-6.4 4.4z" />
+        <path d="M8.8 9c2.6-1.2 5.4.2 5.8 3.2-1.8-1.9-3.6-2.5-5.8-3.2z" />
+        <path d="M8.2 9.2c-2.6 0-4.4 1.8-4.4 4.6 1-2.2 2.4-3.6 4.4-4.6z" />
       </g>
+      {/* sand, lounger, waves */}
+      <path d="M1.2 21.4c.8-2.2 4.6-3 8-2.2 1.8.4 3.2 1.2 4.2 2.2z" fill="#F8C777" />
+      <path d="M10.2 12.4l3.2 3.6" stroke="#2F8CF0" strokeWidth="2" strokeLinecap="round" />
+      <rect x="12.6" y="15" width="8.6" height="2" rx="1" fill="#2F8CF0" />
       <path
-        d="M1.5 21.4c2.2-1.4 4.2-1.4 6.4 0s4.4 1.4 6.6 0 4.4-1.4 8 0"
+        d="M14 17.4l-1.4 3M20 17.4l.8 3"
+        stroke="#1E4FA0"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M11.5 22c1.2-1 2.4-1 3.6 0s2.4 1 3.6 0 2.4-1 3.6 0"
         stroke="#5BA8F0"
-        strokeWidth="2"
+        strokeWidth="1.3"
         strokeLinecap="round"
       />
     </svg>
