@@ -108,7 +108,7 @@ export function Dashboard() {
             >
               <div className="mb-3 flex items-center justify-between">
                 <span className="text-[11px] font-medium text-foreground">{category.label}</span>
-                <Icon size={17} />
+                <Icon size={34} />
               </div>
               <div className="count">{count.toString().padStart(2, "0")}</div>
               <p className="mt-1.5 text-[9px] font-normal text-muted-foreground">

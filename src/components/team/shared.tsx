@@ -47,7 +47,7 @@ export const statusIcons = {
   unavailable: UnavailableGlyph,
 };
 const tileColors: Record<Status, string> = {
-  office: "#FFFFFF",
+  office: "#FFF7DC",
   remote: "#F0EBFC",
   holiday: "#FFEBD2",
   absence: "#FDEBE5",
@@ -59,13 +59,12 @@ export function StatusTile({ status }: { status: Status }) {
   const Icon = statusIcons[status];
   return (
     <span
-      className="grid size-8 shrink-0 place-items-center rounded-lg"
+      className="grid size-11 shrink-0 place-items-center rounded-xl"
       style={{
         background: tileColors[status],
-        boxShadow: status === "office" ? "inset 0 0 0 1px #F1E3B8" : undefined,
       }}
     >
-      <Icon size={20} />
+      <Icon size={34} />
     </span>
   );
 }
@@ -75,7 +74,7 @@ export function StatusBadge({ status, small = false }: { status: Status; small?:
     <span
       className={`status-${status} inline-flex items-center gap-1.5 rounded-md px-2 py-1 ${small ? "text-[10px]" : "text-xs"}`}
     >
-      <Icon size={small ? 14 : 18} />
+      <Icon size={small ? 20 : 26} />
       {statuses[status].label}
     </span>
   );
@@ -463,7 +462,7 @@ export function QuickStatus() {
               save([dateKey(TODAY)], { status, location: statuses[status].location, message: "" })
             }
           >
-            <Icon />
+            <Icon size={26} />
             {status === "office"
               ? "At the office"
               : status === "remote"
