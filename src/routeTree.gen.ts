@@ -20,6 +20,7 @@ import { Route as AuthenticatedMyScheduleRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedTeamPlanningRouteImport } from './routes/_authenticated/team-planning'
 import { Route as AuthenticatedTeamsRouteImport } from './routes/_authenticated/teams'
+import { Route as AuthenticatedYearCalendarRouteImport } from './routes/_authenticated/year-calendar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +77,12 @@ const AuthenticatedTeamsRoute = AuthenticatedTeamsRouteImport.update({
   path: '/teams',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedYearCalendarRoute =
+  AuthenticatedYearCalendarRouteImport.update({
+    id: '/year-calendar',
+    path: '/year-calendar',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/team-planning': typeof AuthenticatedTeamPlanningRoute
   '/teams': typeof AuthenticatedTeamsRoute
+  '/year-calendar': typeof AuthenticatedYearCalendarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -100,6 +108,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/team-planning': typeof AuthenticatedTeamPlanningRoute
   '/teams': typeof AuthenticatedTeamsRoute
+  '/year-calendar': typeof AuthenticatedYearCalendarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -114,6 +123,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/team-planning': typeof AuthenticatedTeamPlanningRoute
   '/_authenticated/teams': typeof AuthenticatedTeamsRoute
+  '/_authenticated/year-calendar': typeof AuthenticatedYearCalendarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/team-planning'
     | '/teams'
+    | '/year-calendar'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/team-planning'
     | '/teams'
+    | '/year-calendar'
   id:
     | '__root__'
     | '/'
@@ -153,6 +165,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/team-planning'
     | '/_authenticated/teams'
+    | '/_authenticated/year-calendar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -241,6 +254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeamsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/year-calendar': {
+      id: '/_authenticated/year-calendar'
+      path: '/year-calendar'
+      fullPath: '/year-calendar'
+      preLoaderRoute: typeof AuthenticatedYearCalendarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -252,6 +272,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedTeamPlanningRoute: typeof AuthenticatedTeamPlanningRoute
   AuthenticatedTeamsRoute: typeof AuthenticatedTeamsRoute
+  AuthenticatedYearCalendarRoute: typeof AuthenticatedYearCalendarRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -262,6 +283,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedTeamPlanningRoute: AuthenticatedTeamPlanningRoute,
   AuthenticatedTeamsRoute: AuthenticatedTeamsRoute,
+  AuthenticatedYearCalendarRoute: AuthenticatedYearCalendarRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

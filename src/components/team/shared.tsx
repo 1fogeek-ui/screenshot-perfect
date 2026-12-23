@@ -173,17 +173,22 @@ export function ScheduleEditor({
   open,
   onOpenChange,
   initialDays,
+  defaultStatus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialDays?: string[];
+  /** Status preselected when the first day has nothing planned yet. */
+  defaultStatus?: Status;
 }) {
   const { schedule, save, me } = useTeam();
   const existing = schedule[entryKey(me.id, initialDays?.[0] ?? dateKey(TODAY))];
-  const [status, setStatus] = useState<Status>(existing?.status ?? "office");
+  const [status, setStatus] = useState<Status>(existing?.status ?? defaultStatus ?? "office");
   const [start, setStart] = useState(initialDays?.[0] ?? dateKey(TODAY));
   const [end, setEnd] = useState(initialDays?.at(-1) ?? dateKey(TODAY));
-  const [location, setLocation] = useState(existing?.location ?? "Office");
+  const [location, setLocation] = useState(
+    existing?.location ?? statuses[defaultStatus ?? "office"].location,
+  );
   const [message, setMessage] = useState(existing?.message ?? "");
   const [error, setError] = useState("");
   const days = () => {
