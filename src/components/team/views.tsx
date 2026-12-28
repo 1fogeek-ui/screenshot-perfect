@@ -1,18 +1,11 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { format, addDays, startOfWeek } from "date-fns";
+import { format, startOfWeek } from "date-fns";
 import {
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  MapPin,
   Search,
   ArrowUpRight,
   Users,
   Building2,
-  Bell,
-  Check,
-  Laptop,
   Layers,
   Shield,
   Crown,
@@ -36,14 +29,13 @@ import {
   Avatar,
   EditProfileDialog,
   ProfileDialog,
-  ScheduleEditor,
   StatusBadge,
   UpdateButton,
   Legend,
 } from "./shared";
 import { Planning } from "./planning";
 import { AwayNext15 } from "./away";
-import { CalendarArt, TeamArt } from "@/components/brand/icons";
+import { TeamArt } from "@/components/brand/icons";
 import { TeamWeather } from "./vibe";
 import { AddMemberPicker, ConfirmDelete, NewTeamDialog, RemoveMemberButton } from "./org-admin";
 export function PlanningPage() {
@@ -58,148 +50,6 @@ export function PlanningPage() {
       </div>
       <AwayNext15 />
       <Planning />
-    </main>
-  );
-}
-export function MySchedule() {
-  const { schedule, me } = useTeam();
-  const [anchor, setAnchor] = useState(TODAY);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [open, setOpen] = useState(false);
-  const days = Array.from({ length: 5 }, (_, i) =>
-    addDays(startOfWeek(anchor, { weekStartsOn: 1 }), i),
-  );
-  const firstDay = days[0] ?? anchor;
-  return (
-    <main className="page fade-in">
-      <div className="page-heading">
-        <div>
-          <h1>My schedule</h1>
-          <p>Your workweek, just the way you planned it.</p>
-        </div>
-        <CalendarArt className="ml-auto h-[88px] w-auto max-md:hidden" />
-        <Button onClick={() => setOpen(true)}>
-          <CalendarDays />
-          Plan my days
-        </Button>
-      </div>
-      <section>
-        <div className="section-heading">
-          <h2>
-            {format(firstDay, "d MMM")} – {format(addDays(firstDay, 6), "d MMM yyyy")}
-          </h2>
-          <div className="flex gap-1">
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label="Previous week"
-              onClick={() => {
-                setAnchor(addDays(anchor, -7));
-                setSelected([]);
-              }}
-            >
-              <ChevronLeft />
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setAnchor(TODAY)}>
-              This week
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label="Next week"
-              onClick={() => {
-                setAnchor(addDays(anchor, 7));
-                setSelected([]);
-              }}
-            >
-              <ChevronRight />
-            </Button>
-          </div>
-        </div>
-        <div className="week-days">
-          {days.map((day) => {
-            const key = dateKey(day);
-            const entry = schedule[entryKey(me.id, day)];
-            return (
-              <Button
-                key={key}
-                variant="outline"
-                className="day-picker py-5"
-                data-selected={selected.includes(key)}
-                onClick={() =>
-                  setSelected(
-                    selected.includes(key) ? selected.filter((d) => d !== key) : [...selected, key],
-                  )
-                }
-              >
-                <span className="text-xs text-muted-foreground">{format(day, "EEEE")}</span>
-                <span className="text-xl font-bold">{format(day, "d")}</span>
-                {entry ? (
-                  <StatusBadge status={entry.status} small />
-                ) : (
-                  <span className="text-[10px] text-muted-foreground">Not set</span>
-                )}
-              </Button>
-            );
-          })}
-        </div>
-        <div className="mt-4 flex items-center justify-between">
-          <p className="text-xs text-muted-foreground">
-            {selected.length ? `${selected.length} days selected` : format(anchor, "MMMM yyyy")}
-          </p>
-          <Button disabled={!selected.length} onClick={() => setOpen(true)}>
-            <Check />
-            Update selected days
-          </Button>
-        </div>
-      </section>
-      <section className="mt-8">
-        <div className="section-heading">
-          <h2>My upcoming days</h2>
-          <Legend />
-        </div>
-        <div className="border-t">
-          {workingDaysFrom(TODAY, 10).map((day) => {
-            const entry = schedule[entryKey(me.id, day)];
-            return (
-              <div
-                className="flex items-center justify-between gap-4 border-b py-4"
-                key={dateKey(day)}
-              >
-                <div className="flex flex-wrap items-center gap-4">
-                  <p className="w-40 text-sm font-medium">{format(day, "EEEE, d MMM")}</p>
-                  {entry && <StatusBadge status={entry.status} />}
-                  <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <MapPin size={13} />
-                    {entry?.location ?? "Not set"}
-                  </p>
-                  {entry?.message && (
-                    <p className="text-xs text-muted-foreground">{entry.message}</p>
-                  )}
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setSelected([dateKey(day)]);
-                    setOpen(true);
-                  }}
-                >
-                  Edit
-                  <ArrowUpRight />
-                </Button>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-      {open && (
-        <ScheduleEditor
-          open
-          onOpenChange={setOpen}
-          {...(selected.length ? { initialDays: selected } : {})}
-        />
-      )}
     </main>
   );
 }

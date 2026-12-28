@@ -16,7 +16,6 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedColleaguesRouteImport } from './routes/_authenticated/colleagues'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedMyScheduleRouteImport } from './routes/_authenticated/my-schedule'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedTeamPlanningRouteImport } from './routes/_authenticated/team-planning'
 import { Route as AuthenticatedTeamsRouteImport } from './routes/_authenticated/teams'
@@ -56,11 +55,6 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedMyScheduleRoute = AuthenticatedMyScheduleRouteImport.update({
-  id: '/my-schedule',
-  path: '/my-schedule',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -91,7 +85,6 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/colleagues': typeof AuthenticatedColleaguesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/my-schedule': typeof AuthenticatedMyScheduleRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/team-planning': typeof AuthenticatedTeamPlanningRoute
   '/teams': typeof AuthenticatedTeamsRoute
@@ -104,7 +97,6 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/colleagues': typeof AuthenticatedColleaguesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/my-schedule': typeof AuthenticatedMyScheduleRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/team-planning': typeof AuthenticatedTeamPlanningRoute
   '/teams': typeof AuthenticatedTeamsRoute
@@ -119,7 +111,6 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/colleagues': typeof AuthenticatedColleaguesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/my-schedule': typeof AuthenticatedMyScheduleRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/team-planning': typeof AuthenticatedTeamPlanningRoute
   '/_authenticated/teams': typeof AuthenticatedTeamsRoute
@@ -134,7 +125,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/colleagues'
     | '/dashboard'
-    | '/my-schedule'
     | '/settings'
     | '/team-planning'
     | '/teams'
@@ -147,7 +137,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/colleagues'
     | '/dashboard'
-    | '/my-schedule'
     | '/settings'
     | '/team-planning'
     | '/teams'
@@ -161,7 +150,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/colleagues'
     | '/_authenticated/dashboard'
-    | '/_authenticated/my-schedule'
     | '/_authenticated/settings'
     | '/_authenticated/team-planning'
     | '/_authenticated/teams'
@@ -226,13 +214,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/my-schedule': {
-      id: '/_authenticated/my-schedule'
-      path: '/my-schedule'
-      fullPath: '/my-schedule'
-      preLoaderRoute: typeof AuthenticatedMyScheduleRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
       path: '/settings'
@@ -268,7 +249,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedColleaguesRoute: typeof AuthenticatedColleaguesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedMyScheduleRoute: typeof AuthenticatedMyScheduleRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedTeamPlanningRoute: typeof AuthenticatedTeamPlanningRoute
   AuthenticatedTeamsRoute: typeof AuthenticatedTeamsRoute
@@ -279,7 +259,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedColleaguesRoute: AuthenticatedColleaguesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedMyScheduleRoute: AuthenticatedMyScheduleRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedTeamPlanningRoute: AuthenticatedTeamPlanningRoute,
   AuthenticatedTeamsRoute: AuthenticatedTeamsRoute,

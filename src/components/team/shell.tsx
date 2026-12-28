@@ -3,7 +3,6 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   CalendarDays,
-  CalendarCheck,
   CalendarRange,
   Users,
   Layers,
@@ -32,7 +31,6 @@ import { Logo, LogoMark } from "@/components/brand/logo";
 const navigation = [
   { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { title: "Team Planning", path: "/team-planning", icon: CalendarDays },
-  { title: "My Schedule", path: "/my-schedule", icon: CalendarCheck },
   { title: "Year calendar", path: "/year-calendar", icon: CalendarRange },
   { title: "Colleagues", path: "/colleagues", icon: Users },
   { title: "Teams", path: "/teams", icon: Layers },
