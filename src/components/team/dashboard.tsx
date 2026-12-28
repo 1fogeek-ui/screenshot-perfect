@@ -14,7 +14,6 @@ import {
   ProfileDialog,
   statusIcons,
 } from "./shared";
-import { WavingBuddy } from "@/components/brand/icons";
 import { Planning } from "./planning";
 import { MoodPicker, TeamWeather } from "./vibe";
 export function Dashboard() {
@@ -57,9 +56,11 @@ export function Dashboard() {
             <CalendarDays size={13} />
             {format(TODAY, "EEEE, d MMMM yyyy")}
           </div>
-          <h1 className="flex items-center gap-2">
-            Hello {me.name.split(" ")[0]}!
-            <WavingBuddy size={84} />
+          <h1>
+            Hello {me.name.split(" ")[0]}!{" "}
+            <span className="wave-hand ml-1" aria-hidden="true">
+              👋
+            </span>
           </h1>
           <p>A new week, a little more together. Here’s where everyone is today.</p>
         </div>
