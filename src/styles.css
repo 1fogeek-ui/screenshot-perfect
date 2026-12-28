@@ -730,3 +730,36 @@ input[type="checkbox"],
 input[type="radio"] {
   cursor: pointer;
 }
+
+/* Waving character next to "Hello" */
+.buddy-bob {
+  animation: buddy-bob 2.4s ease-in-out infinite;
+  transform-origin: 32px 62px;
+}
+.buddy-arm {
+  animation: buddy-wave 1.4s ease-in-out infinite;
+  transform-origin: 44px 50px;
+  transform-box: view-box;
+}
+.buddy-eyes {
+  animation: buddy-blink 4s infinite;
+  transform-origin: 32px 25px;
+}
+@keyframes buddy-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-22deg); }
+  40% { transform: rotate(8deg); }
+  60% { transform: rotate(-22deg); }
+  80% { transform: rotate(4deg); }
+}
+@keyframes buddy-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+@keyframes buddy-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buddy-bob, .buddy-arm, .buddy-eyes { animation: none; }
+}

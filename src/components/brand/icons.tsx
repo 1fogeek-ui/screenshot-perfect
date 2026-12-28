@@ -267,3 +267,46 @@ export const HolidayGlyph = statusImage("holiday");
 export const AbsentGlyph = statusImage("absence");
 export const TripGlyph = statusImage("trip");
 export const UnavailableGlyph = statusImage("unavailable");
+
+/** A small friendly character that waves hello (animation in styles.css). */
+export function WavingBuddy({ size = 56 }: { size?: number }) {
+  return (
+    <svg
+      className="buddy"
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="none"
+      role="img"
+      aria-label="A friendly character waving hello"
+    >
+      <g className="buddy-bob">
+        {/* body */}
+        <path
+          d="M18 62c0-11 6-18 14-18s14 7 14 18z"
+          fill="#CFC2F5"
+          stroke={INK}
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+        {/* resting arm */}
+        <path d="M20 50c-3 3-4 7-4 11" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+        {/* waving arm, pivots at the shoulder */}
+        <g className="buddy-arm">
+          <path d="M44 50c4-4 8-9 9-17" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="53" cy="31" r="4" fill="#FFC93C" stroke={INK} strokeWidth="2.5" />
+        </g>
+        {/* head */}
+        <circle cx="32" cy="27" r="16" fill="#FFD84D" stroke={INK} strokeWidth="2.5" />
+        <path d="M24 12c3-4 9-5 14-3" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+        <g className="buddy-eyes" fill={INK}>
+          <ellipse cx="26" cy="25" rx="2" ry="2.6" />
+          <ellipse cx="38" cy="25" rx="2" ry="2.6" />
+        </g>
+        <circle cx="21.5" cy="31" r="2.6" fill="#FF9E8A" opacity=".7" />
+        <circle cx="42.5" cy="31" r="2.6" fill="#FF9E8A" opacity=".7" />
+        <path d="M27 32c2 3 8 3 10 0" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
