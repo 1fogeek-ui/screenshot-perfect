@@ -34,7 +34,6 @@ import {
   Legend,
 } from "./shared";
 import { Planning } from "./planning";
-import { AwayNext15 } from "./away";
 import { TeamArt } from "@/components/brand/icons";
 import { TeamWeather } from "./vibe";
 import { AddMemberPicker, ConfirmDelete, NewTeamDialog, RemoveMemberButton } from "./org-admin";
@@ -48,7 +47,6 @@ export function PlanningPage() {
         </div>
         <UpdateButton />
       </div>
-      <AwayNext15 />
       <Planning />
     </main>
   );
