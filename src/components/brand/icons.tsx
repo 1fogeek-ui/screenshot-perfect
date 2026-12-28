@@ -268,44 +268,174 @@ export const AbsentGlyph = statusImage("absence");
 export const TripGlyph = statusImage("trip");
 export const UnavailableGlyph = statusImage("unavailable");
 
-/** A small friendly character that waves hello (animation in styles.css). */
-export function WavingBuddy({ size = 56 }: { size?: number }) {
+/** A friendly 3D-style character that waves hello (animation in styles.css). */
+export function WavingBuddy({ size = 76 }: { size?: number }) {
+  const skin = "url(#bd-skin)";
+  const shirt = "url(#bd-shirt)";
   return (
     <svg
       className="buddy"
       width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      fill="none"
+      height={size * 1.25}
+      viewBox="0 0 120 150"
       role="img"
       aria-label="A friendly character waving hello"
     >
+      <defs>
+        <radialGradient id="bd-skin" cx="42%" cy="32%" r="75%">
+          <stop offset="0" stopColor="#FFE6CF" />
+          <stop offset="0.6" stopColor="#F8C9A3" />
+          <stop offset="1" stopColor="#E9A67B" />
+        </radialGradient>
+        <linearGradient id="bd-shirt" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FFE680" />
+          <stop offset="0.55" stopColor="#FFC93C" />
+          <stop offset="1" stopColor="#E9A800" />
+        </linearGradient>
+        <linearGradient id="bd-pants" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#4A5A8C" />
+          <stop offset="1" stopColor="#2C3763" />
+        </linearGradient>
+        <linearGradient id="bd-hair" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#6A4630" />
+          <stop offset="1" stopColor="#2E1D14" />
+        </linearGradient>
+        <radialGradient id="bd-shoe" cx="40%" cy="30%" r="80%">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#D9D9E3" />
+        </radialGradient>
+        <clipPath id="bd-mouth">
+          <path d="M51 48Q60 60 69 48Z" />
+        </clipPath>
+      </defs>
+      {/* ground shadow */}
+      <ellipse cx="60" cy="143" rx="30" ry="5" fill="#1D1D1B" opacity=".14" />
       <g className="buddy-bob">
-        {/* body */}
-        <path
-          d="M18 62c0-11 6-18 14-18s14 7 14 18z"
-          fill="#CFC2F5"
-          stroke={INK}
-          strokeWidth="2.5"
-          strokeLinejoin="round"
-        />
+        {/* legs and shoes */}
+        <path d="M38 108h20v28H38z" fill="url(#bd-pants)" />
+        <path d="M62 108h20v28H62z" fill="url(#bd-pants)" />
+        <path d="M44 108h2v28h-2z" fill="#fff" opacity=".12" />
+        <path d="M34 142q0-8 10-8h14v8z" fill="url(#bd-shoe)" />
+        <path d="M62 134h14q10 0 10 8H62z" fill="url(#bd-shoe)" />
         {/* resting arm */}
-        <path d="M20 50c-3 3-4 7-4 11" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
-        {/* waving arm, pivots at the shoulder */}
+        <path
+          d="M37 72Q24 86 27 104"
+          stroke="#E9A800"
+          strokeWidth="14"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <path
+          d="M37 72Q25 86 28 103"
+          stroke={shirt}
+          strokeWidth="11"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <circle cx="27.5" cy="108" r="7" fill={skin} />
+        {/* torso */}
+        <path d="M34 76Q34 62 48 61H72Q86 62 86 76L88 114Q60 121 32 114Z" fill={shirt} />
+        <path
+          d="M38 78Q38 66 48 65"
+          stroke="#fff"
+          strokeWidth="3"
+          strokeLinecap="round"
+          opacity=".45"
+          fill="none"
+        />
+        <path d="M32 114Q60 121 88 114L88 108Q60 114 32 108Z" fill="#B87F00" opacity=".25" />
+        {/* collar and neck */}
+        <path d="M53 58h14v8q-7 6-14 0z" fill="#E9A67B" />
+        <path
+          d="M50 61Q60 72 70 61"
+          stroke="#C98A00"
+          strokeWidth="3"
+          strokeLinecap="round"
+          fill="none"
+        />
+        {/* waving arm (pivots at the shoulder) */}
         <g className="buddy-arm">
-          <path d="M44 50c4-4 8-9 9-17" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
-          <circle cx="53" cy="31" r="4" fill="#FFC93C" stroke={INK} strokeWidth="2.5" />
+          <path
+            d="M82 72Q98 66 101 48"
+            stroke="#E9A800"
+            strokeWidth="14"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M82 72Q97 66 100 49"
+            stroke={shirt}
+            strokeWidth="11"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <g className="buddy-hand">
+            <ellipse cx="94" cy="36" rx="2.8" ry="5" transform="rotate(-35 94 36)" fill={skin} />
+            <ellipse cx="96" cy="29" rx="2.9" ry="6.5" transform="rotate(-14 96 29)" fill={skin} />
+            <ellipse cx="101" cy="27" rx="2.9" ry="7" fill={skin} />
+            <ellipse cx="106" cy="29" rx="2.8" ry="6.3" transform="rotate(14 106 29)" fill={skin} />
+            <ellipse cx="110" cy="35" rx="2.5" ry="5" transform="rotate(30 110 35)" fill={skin} />
+            <ellipse cx="101" cy="42" rx="8.5" ry="8" fill={skin} />
+            <ellipse cx="98" cy="39" rx="3" ry="2" fill="#fff" opacity=".4" />
+          </g>
         </g>
         {/* head */}
-        <circle cx="32" cy="27" r="16" fill="#FFD84D" stroke={INK} strokeWidth="2.5" />
-        <path d="M24 12c3-4 9-5 14-3" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
-        <g className="buddy-eyes" fill={INK}>
-          <ellipse cx="26" cy="25" rx="2" ry="2.6" />
-          <ellipse cx="38" cy="25" rx="2" ry="2.6" />
+        <circle cx="39" cy="42" r="4.5" fill="#EFB58C" />
+        <circle cx="81" cy="42" r="4.5" fill="#EFB58C" />
+        <circle cx="60" cy="38" r="23" fill={skin} />
+        <ellipse
+          cx="50"
+          cy="26"
+          rx="9"
+          ry="5"
+          fill="#fff"
+          opacity=".28"
+          transform="rotate(-20 50 26)"
+        />
+        {/* hair */}
+        <path
+          d="M36 38Q32 12 60 13Q88 12 84 38Q80 24 66 22Q56 28 46 24Q38 28 36 38Z"
+          fill="url(#bd-hair)"
+        />
+        <path
+          d="M44 20Q54 13 66 16"
+          stroke="#fff"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          opacity=".3"
+          fill="none"
+        />
+        <path d="M60 13Q70 8 74 14Q68 14 64 18Z" fill="url(#bd-hair)" />
+        {/* face */}
+        <path
+          d="M45 33Q51 30 56 33"
+          stroke="#2E1D14"
+          strokeWidth="2"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <path
+          d="M64 33Q69 30 75 33"
+          stroke="#2E1D14"
+          strokeWidth="2"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <g className="buddy-eyes">
+          <ellipse cx="51.5" cy="40" rx="4.6" ry="5.4" fill="#fff" />
+          <ellipse cx="68.5" cy="40" rx="4.6" ry="5.4" fill="#fff" />
+          <circle cx="52.3" cy="41" r="3.2" fill="#3B2A20" />
+          <circle cx="67.7" cy="41" r="3.2" fill="#3B2A20" />
+          <circle cx="53.4" cy="39.6" r="1.1" fill="#fff" />
+          <circle cx="68.8" cy="39.6" r="1.1" fill="#fff" />
         </g>
-        <circle cx="21.5" cy="31" r="2.6" fill="#FF9E8A" opacity=".7" />
-        <circle cx="42.5" cy="31" r="2.6" fill="#FF9E8A" opacity=".7" />
-        <path d="M27 32c2 3 8 3 10 0" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+        <ellipse cx="45" cy="49" rx="4.2" ry="2.8" fill="#FF8F7A" opacity=".45" />
+        <ellipse cx="75" cy="49" rx="4.2" ry="2.8" fill="#FF8F7A" opacity=".45" />
+        <path d="M51 48Q60 60 69 48Z" fill="#7A2430" />
+        <g clipPath="url(#bd-mouth)">
+          <rect x="50" y="47" width="20" height="4" fill="#fff" />
+          <ellipse cx="60" cy="57" rx="5" ry="3" fill="#FF8A8A" />
+        </g>
       </g>
     </svg>
   );

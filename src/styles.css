@@ -732,34 +732,45 @@ input[type="radio"] {
 }
 
 /* Waving character next to "Hello" */
+.buddy {
+  filter: drop-shadow(0 4px 5px rgba(29, 29, 27, 0.18));
+  overflow: visible;
+}
 .buddy-bob {
   animation: buddy-bob 2.4s ease-in-out infinite;
-  transform-origin: 32px 62px;
+  transform-origin: 60px 140px;
 }
 .buddy-arm {
-  animation: buddy-wave 1.4s ease-in-out infinite;
-  transform-origin: 44px 50px;
+  animation: buddy-wave 1.5s ease-in-out infinite;
+  transform-origin: 82px 72px;
+  transform-box: view-box;
+}
+.buddy-hand {
+  animation: buddy-flick 0.75s ease-in-out infinite;
+  transform-origin: 101px 48px;
   transform-box: view-box;
 }
 .buddy-eyes {
   animation: buddy-blink 4s infinite;
-  transform-origin: 32px 25px;
+  transform-origin: 60px 40px;
+  transform-box: view-box;
 }
 @keyframes buddy-wave {
   0%, 100% { transform: rotate(0deg); }
-  20% { transform: rotate(-22deg); }
-  40% { transform: rotate(8deg); }
-  60% { transform: rotate(-22deg); }
-  80% { transform: rotate(4deg); }
+  50% { transform: rotate(-12deg); }
+}
+@keyframes buddy-flick {
+  0%, 100% { transform: rotate(-14deg); }
+  50% { transform: rotate(14deg); }
 }
 @keyframes buddy-bob {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-1.5px); }
+  50% { transform: translateY(-2px); }
 }
 @keyframes buddy-blink {
   0%, 94%, 100% { transform: scaleY(1); }
   97% { transform: scaleY(0.1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .buddy-bob, .buddy-arm, .buddy-eyes { animation: none; }
+  .buddy-bob, .buddy-arm, .buddy-hand, .buddy-eyes { animation: none; }
 }

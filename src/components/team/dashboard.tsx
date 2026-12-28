@@ -59,7 +59,7 @@ export function Dashboard() {
           </div>
           <h1 className="flex items-center gap-2">
             Hello {me.name.split(" ")[0]}!
-            <WavingBuddy size={52} />
+            <WavingBuddy size={84} />
           </h1>
           <p>A new week, a little more together. Here’s where everyone is today.</p>
         </div>
