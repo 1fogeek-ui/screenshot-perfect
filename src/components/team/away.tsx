@@ -4,7 +4,7 @@ import { TODAY, dateKey, entryKey, type Employee } from "@/lib/team/data";
 import { useTeam } from "@/lib/team/context";
 import { Avatar, StatusBadge } from "./shared";
 
-const HORIZON = 15;
+const HORIZON = 30;
 
 interface Away {
   employee: Employee;
@@ -12,7 +12,7 @@ interface Away {
   absence: string[];
 }
 
-/** Who is on leave or absent during the next 15 days (remote and office are not listed). */
+/** Who is on leave or absent during the next 30 days (remote and office are not listed). */
 export function AwayNext15() {
   const { employees, schedule, me } = useTeam();
   const list = useMemo(() => {
@@ -47,7 +47,7 @@ export function AwayNext15() {
   return (
     <section className="mb-5 rounded-lg border bg-card p-4">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold">Away in the next 15 days</h2>
+        <h2 className="text-sm font-semibold">Away in the next 30 days</h2>
         <p className="text-xs text-muted-foreground">
           {format(TODAY, "d MMM")} – {format(addDays(TODAY, HORIZON - 1), "d MMM")} · leave and
           absences only
