@@ -17,9 +17,9 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedColleaguesRouteImport } from './routes/_authenticated/colleagues'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedTeamLeavesRouteImport } from './routes/_authenticated/team-leaves'
 import { Route as AuthenticatedTeamPlanningRouteImport } from './routes/_authenticated/team-planning'
 import { Route as AuthenticatedTeamsRouteImport } from './routes/_authenticated/teams'
-import { Route as AuthenticatedYearCalendarRouteImport } from './routes/_authenticated/year-calendar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -60,6 +60,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTeamLeavesRoute = AuthenticatedTeamLeavesRouteImport.update({
+  id: '/team-leaves',
+  path: '/team-leaves',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTeamPlanningRoute =
   AuthenticatedTeamPlanningRouteImport.update({
     id: '/team-planning',
@@ -71,12 +76,6 @@ const AuthenticatedTeamsRoute = AuthenticatedTeamsRouteImport.update({
   path: '/teams',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedYearCalendarRoute =
-  AuthenticatedYearCalendarRouteImport.update({
-    id: '/year-calendar',
-    path: '/year-calendar',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -86,9 +85,9 @@ export interface FileRoutesByFullPath {
   '/colleagues': typeof AuthenticatedColleaguesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/team-leaves': typeof AuthenticatedTeamLeavesRoute
   '/team-planning': typeof AuthenticatedTeamPlanningRoute
   '/teams': typeof AuthenticatedTeamsRoute
-  '/year-calendar': typeof AuthenticatedYearCalendarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -98,9 +97,9 @@ export interface FileRoutesByTo {
   '/colleagues': typeof AuthenticatedColleaguesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/team-leaves': typeof AuthenticatedTeamLeavesRoute
   '/team-planning': typeof AuthenticatedTeamPlanningRoute
   '/teams': typeof AuthenticatedTeamsRoute
-  '/year-calendar': typeof AuthenticatedYearCalendarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -112,9 +111,9 @@ export interface FileRoutesById {
   '/_authenticated/colleagues': typeof AuthenticatedColleaguesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/team-leaves': typeof AuthenticatedTeamLeavesRoute
   '/_authenticated/team-planning': typeof AuthenticatedTeamPlanningRoute
   '/_authenticated/teams': typeof AuthenticatedTeamsRoute
-  '/_authenticated/year-calendar': typeof AuthenticatedYearCalendarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -126,9 +125,9 @@ export interface FileRouteTypes {
     | '/colleagues'
     | '/dashboard'
     | '/settings'
+    | '/team-leaves'
     | '/team-planning'
     | '/teams'
-    | '/year-calendar'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -138,9 +137,9 @@ export interface FileRouteTypes {
     | '/colleagues'
     | '/dashboard'
     | '/settings'
+    | '/team-leaves'
     | '/team-planning'
     | '/teams'
-    | '/year-calendar'
   id:
     | '__root__'
     | '/'
@@ -151,9 +150,9 @@ export interface FileRouteTypes {
     | '/_authenticated/colleagues'
     | '/_authenticated/dashboard'
     | '/_authenticated/settings'
+    | '/_authenticated/team-leaves'
     | '/_authenticated/team-planning'
     | '/_authenticated/teams'
-    | '/_authenticated/year-calendar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -221,6 +220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/team-leaves': {
+      id: '/_authenticated/team-leaves'
+      path: '/team-leaves'
+      fullPath: '/team-leaves'
+      preLoaderRoute: typeof AuthenticatedTeamLeavesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/team-planning': {
       id: '/_authenticated/team-planning'
       path: '/team-planning'
@@ -235,13 +241,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeamsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/year-calendar': {
-      id: '/_authenticated/year-calendar'
-      path: '/year-calendar'
-      fullPath: '/year-calendar'
-      preLoaderRoute: typeof AuthenticatedYearCalendarRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
   }
 }
 
@@ -250,9 +249,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedColleaguesRoute: typeof AuthenticatedColleaguesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedTeamLeavesRoute: typeof AuthenticatedTeamLeavesRoute
   AuthenticatedTeamPlanningRoute: typeof AuthenticatedTeamPlanningRoute
   AuthenticatedTeamsRoute: typeof AuthenticatedTeamsRoute
-  AuthenticatedYearCalendarRoute: typeof AuthenticatedYearCalendarRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -260,9 +259,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedColleaguesRoute: AuthenticatedColleaguesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedTeamLeavesRoute: AuthenticatedTeamLeavesRoute,
   AuthenticatedTeamPlanningRoute: AuthenticatedTeamPlanningRoute,
   AuthenticatedTeamsRoute: AuthenticatedTeamsRoute,
-  AuthenticatedYearCalendarRoute: AuthenticatedYearCalendarRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

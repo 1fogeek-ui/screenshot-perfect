@@ -31,7 +31,7 @@ import { Logo, LogoMark } from "@/components/brand/logo";
 const navigation = [
   { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { title: "Team Planning", path: "/team-planning", icon: CalendarDays },
-  { title: "Year calendar", path: "/year-calendar", icon: CalendarRange },
+  { title: "Team leaves", path: "/team-leaves", icon: CalendarRange },
   { title: "Colleagues", path: "/colleagues", icon: Users },
   { title: "Teams", path: "/teams", icon: Layers },
   { title: "Settings", path: "/settings", icon: Settings },

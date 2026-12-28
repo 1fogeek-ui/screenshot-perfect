@@ -30,7 +30,7 @@ export function YearCalendar() {
   const [last, setLast] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [showTeam, setShowTeam] = useState(false);
-  const [tab, setTab] = useState<"calendar" | "leaves">("calendar");
+  const [tab, setTab] = useState<"calendar" | "leaves">("leaves");
   const colleagues = useMemo(() => employees.filter((e) => e.id !== me.id), [employees, me.id]);
 
   const leavePlanned = useMemo(() => {
@@ -61,16 +61,16 @@ export function YearCalendar() {
     <main className="page fade-in">
       <div className="page-heading">
         <div>
-          <h1>Year calendar</h1>
-          <p>Plan your leave and see public holidays for the whole year.</p>
+          <h1>Team leaves</h1>
+          <p>See who is away and plan your own leave across the year.</p>
         </div>
         <CalendarArt className="ml-auto h-[88px] w-auto max-md:hidden" />
       </div>
       <div className="mb-5 flex gap-1 border-b">
         {(
           [
-            ["calendar", "Calendar"],
             ["leaves", "Team leaves"],
+            ["calendar", "Calendar"],
           ] as const
         ).map(([id, text]) => (
           <button
