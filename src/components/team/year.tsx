@@ -33,15 +33,13 @@ export function YearCalendar() {
   const [tab, setTab] = useState<"calendar" | "leaves">("calendar");
   const colleagues = useMemo(() => employees.filter((e) => e.id !== me.id), [employees, me.id]);
 
-  const leaveTaken = useMemo(() => {
-    let past = 0;
+  const leavePlanned = useMemo(() => {
     let planned = 0;
     for (const [key, entry] of Object.entries(schedule)) {
       if (!key.startsWith(`${me.id}:${year}-`) || !leaveStatuses.includes(entry.status)) continue;
-      if (key.slice(me.id.length + 1) < dateKey(TODAY)) past++;
-      else planned++;
+      if (key.slice(me.id.length + 1) >= dateKey(TODAY)) planned++;
     }
-    return { past, planned };
+    return planned;
   }, [schedule, me.id, year]);
 
   function toggle(day: Date, shift: boolean) {
@@ -139,9 +137,8 @@ export function YearCalendar() {
             </div>
           </div>
           <p className="mb-4 text-xs text-muted-foreground">
-            <strong className="text-foreground">{leaveTaken.past}</strong> leave days taken ·{" "}
-            <strong className="text-foreground">{leaveTaken.planned}</strong> planned · click days
-            to select them (Shift+click for a range), then plan them.
+            <strong className="text-foreground">{leavePlanned}</strong> planned · click days to
+            select them (Shift+click for a range), then plan them.
             {me.country ? ` Public holidays shown for ${countryNames[me.country]}.` : ""}
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">

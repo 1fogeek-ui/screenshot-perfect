@@ -38,7 +38,7 @@ export function TeamLeaves({ year, setYear }: { year: number; setYear: (year: nu
       if (entry.status !== "holiday" && entry.status !== "absence") continue;
       const i = k.indexOf(":");
       const day = k.slice(i + 1);
-      if (!day.startsWith(`${year}-`)) continue;
+      if (!day.startsWith(`${year}-`) || day < today) continue;
       const id = k.slice(0, i);
       byPerson.set(id, [...(byPerson.get(id) ?? []), { key: day, status: entry.status }]);
     }
@@ -58,10 +58,9 @@ export function TeamLeaves({ year, setYear }: { year: number; setYear: (year: nu
             last.days++;
           } else periods.push({ status: d.status, from: d.key, to: d.key, days: 1 });
         }
-        const taken = days.filter((d) => d.key < today).length;
-        const planned = days.length - taken;
+        const planned = days.length;
         const next = periods.find((p) => p.to >= today);
-        return { employee, periods, taken, planned, next };
+        return { employee, periods, planned, next };
       })
       .sort(
         (a, b) =>
@@ -126,9 +125,8 @@ export function TeamLeaves({ year, setYear }: { year: number; setYear: (year: nu
         </div>
       </div>
       <div className="overflow-hidden rounded-lg border bg-card">
-        <div className="hidden grid-cols-[1fr_90px_90px_170px_28px] gap-3 border-b bg-muted/40 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground md:grid">
+        <div className="hidden grid-cols-[1fr_100px_180px_28px] gap-3 border-b bg-muted/40 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground md:grid">
           <span>Colleague</span>
-          <span>Taken</span>
           <span>Planned</span>
           <span>Next leave</span>
           <span />
@@ -136,13 +134,12 @@ export function TeamLeaves({ year, setYear }: { year: number; setYear: (year: nu
         {rows.length === 0 && (
           <p className="p-6 text-center text-xs text-muted-foreground">No colleague found.</p>
         )}
-        {rows.map(({ employee, periods, taken, planned, next }) => (
+        {rows.map(({ employee, periods, planned, next }) => (
           <Row
             key={employee.id}
             employee={employee}
             isMe={employee.id === me.id}
             periods={periods}
-            taken={taken}
             planned={planned}
             next={next}
             open={openId === employee.id}
@@ -163,7 +160,6 @@ function Row({
   employee,
   isMe,
   periods,
-  taken,
   planned,
   next,
   open,
@@ -173,7 +169,6 @@ function Row({
   employee: Employee;
   isMe: boolean;
   periods: Period[];
-  taken: number;
   planned: number;
   next: Period | undefined;
   open: boolean;
@@ -188,7 +183,7 @@ function Row({
         type="button"
         onClick={toggle}
         disabled={!periods.length}
-        className="grid w-full grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 text-left hover:bg-muted/30 md:grid-cols-[1fr_90px_90px_170px_28px]"
+        className="grid w-full grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 text-left hover:bg-muted/30 md:grid-cols-[1fr_100px_180px_28px]"
       >
         <span className="flex min-w-0 items-center gap-3">
           <Avatar employee={employee} size={32} />
@@ -203,10 +198,7 @@ function Row({
             </span>
           </span>
         </span>
-        <span className="text-xs md:hidden">
-          {taken + planned ? `${taken} taken · ${planned} planned` : "—"}
-        </span>
-        <span className="hidden text-xs md:block">{taken ? count(taken) : "—"}</span>
+        <span className="text-xs md:hidden">{planned ? `${count(planned)} planned` : "—"}</span>
         <span className="hidden text-xs md:block">{planned ? count(planned) : "—"}</span>
         <span className="hidden items-center gap-1.5 text-xs md:flex">
           {next ? (
